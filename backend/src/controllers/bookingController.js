@@ -138,6 +138,20 @@ async function getDPBookings(req, res) {
     }
 }
 
+async function getMyBookings(req, res) {
+    try {
+        const userId = req.user?.user_id || req.user?.id;
+        const email = req.user?.email || req.query.email || null;
+        const phone = req.user?.phone || req.query.phone || null;
+
+        const data = await bookingModel.getBookingsByPhone({ userId, email, phone });
+        res.json({ success: true, data, total: data.length });
+    } catch (error) {
+        console.error('Error fetching my bookings:', error);
+        res.status(500).json({ success: false, message: error.message });
+    }
+}
+
 module.exports = {
     getAllBookings,
     getBookingById,
@@ -146,6 +160,7 @@ module.exports = {
     updateBookingDetail,
     deleteBooking,
     getBookingsByPhone,
+    getMyBookings,
     getMonthlyStats,
     getRentunerBookings,
     getDPBookings
