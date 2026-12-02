@@ -3,167 +3,100 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daftar - Lians Travel</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <title>Daftar Akun - Lians Travel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #d9eef5 0%, #c1e2f0 100%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-        .register-container {
-            background: white;
-            border-radius: 32px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
-            padding: 48px;
-            max-width: 480px;
-            width: 100%;
-            max-height: 90vh;
-            overflow-y: auto;
-        }
-        .logo { text-align: center; margin-bottom: 32px; }
-        .logo h1 { font-size: 2rem; font-weight: 800; color: #0b3b5f; }
-        .logo span { color: #2c7da0; }
-        .logo p { color: #5a6e7a; font-size: 0.9rem; margin-top: 4px; }
-        .form-group { margin-bottom: 18px; }
-        .form-group label {
-            display: block;
-            font-weight: 600;
-            margin-bottom: 6px;
-            color: #2c3e50;
-            font-size: 0.9rem;
-        }
-        .form-group input {
-            width: 100%;
-            padding: 14px 16px;
-            border: 1.5px solid #e0eef4;
-            border-radius: 16px;
-            font-family: inherit;
-            font-size: 0.95rem;
-        }
-        .form-group input:focus {
-            outline: none;
-            border-color: #2c7da0;
-            box-shadow: 0 0 0 3px rgba(44, 125, 160, 0.1);
-        }
-        .btn-register {
-            width: 100%;
-            padding: 14px;
-            background: #1f6e8c;
-            color: white;
-            border: none;
-            border-radius: 40px;
-            font-weight: 700;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-        .btn-register:hover { background: #0b5e7e; transform: translateY(-2px); }
-        .login-link {
-            text-align: center;
-            margin-top: 20px;
-            color: #5a6e7a;
-            font-size: 0.9rem;
-        }
-        .login-link a { color: #1f6e8c; font-weight: 600; text-decoration: none; }
-        .alert {
-            padding: 12px 16px;
-            border-radius: 12px;
-            margin-bottom: 20px;
-            font-size: 0.85rem;
-            display: none;
-        }
-        .alert-error { background: #fee2e2; color: #b91c1c; }
-        .alert-success { background: #d1fae5; color: #065f46; }
-        .alert.show { display: block; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #f0f4f8; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+        .auth-card { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); width: 100%; max-width: 450px; }
+        .auth-card h2 { color: #0f4c81; text-align: center; margin-bottom: 25px; font-size: 26px; font-weight: 800; letter-spacing: 1px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: 600; color: #333; font-size: 14px; }
+        .form-control { width: 100%; padding: 12px 15px; border: 1px solid #ccd1d9; border-radius: 10px; font-size: 14px; outline: none; transition: 0.3s; }
+        .form-control:focus { border-color: #0f4c81; box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.1); }
+        .btn-submit { width: 100%; background: #0f4c81; color: white; padding: 12px; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s; margin-top: 10px; }
+        .btn-submit:hover { background: #0a3459; }
+        .btn-submit:disabled { background: #6c8ca3; cursor: not-allowed; }
+        .error-msg { color: #e74c3c; background: #fdf0ed; padding: 10px; border-radius: 8px; font-size: 14px; text-align: center; margin-bottom: 15px; display: none; }
+        .login-link { text-align: center; margin-top: 20px; font-size: 14px; color: #555; }
+        .login-link a { color: #0f4c81; text-decoration: none; font-weight: bold; }
     </style>
 </head>
 <body>
 
-    <div class="register-container">
-        <div class="logo">
-            <h1>DAFTAR <span>AKUN</span></h1>
-            <p>Lians Travel - Rental Transportasi Manado</p>
-        </div>
-
-        <div id="alertBox" class="alert"></div>
+    <div class="auth-card">
+        <h2>DAFTAR AKUN</h2>
+        <div id="errorMsg" class="error-msg"></div>
 
         <form id="registerForm">
             <div class="form-group">
-                <label><i class="fas fa-user"></i> Nama Lengkap *</label>
-                <input type="text" id="fullname" placeholder="Masukkan nama lengkap" required>
+                <label>Nama Lengkap</label>
+                <input type="text" id="fullname" class="form-control" placeholder="cth: Michael Lians" required>
             </div>
             <div class="form-group">
-                <label><i class="fas fa-user-circle"></i> Username *</label>
-                <input type="text" id="username" placeholder="Masukkan username" required>
+                <label>Username</label>
+                <input type="text" id="username" class="form-control" placeholder="Pilih username unik" required>
             </div>
             <div class="form-group">
-                <label><i class="fas fa-envelope"></i> Email</label>
-                <input type="email" id="email" placeholder="email@example.com">
+                <label>Email</label>
+                <input type="email" id="email" class="form-control" placeholder="email@example.com" required>
             </div>
             <div class="form-group">
-                <label><i class="fas fa-phone"></i> No. WhatsApp</label>
-                <input type="tel" id="phone" placeholder="0812xxxxxx">
+                <label>No. WhatsApp</label>
+                <input type="text" id="phone" class="form-control" placeholder="0812xxxxxxx" required>
             </div>
             <div class="form-group">
-                <label><i class="fas fa-lock"></i> Password *</label>
-                <input type="password" id="password" placeholder="Minimal 6 karakter" required>
+                <label>Password</label>
+                <input type="password" id="password" class="form-control" placeholder="Minimal 6 karakter" required minlength="6">
             </div>
-            <div class="form-group">
-                <label><i class="fas fa-lock"></i> Konfirmasi Password *</label>
-                <input type="password" id="confirmPassword" placeholder="Ulangi password" required>
-            </div>
-            <button type="submit" class="btn-register"><i class="fas fa-user-plus"></i> Daftar</button>
+            <button type="submit" class="btn-submit" id="btnSubmit">Daftar Sekarang</button>
         </form>
-
-        <div class="login-link">Sudah punya akun? <a href="/login">Login di sini</a></div>
+        
+        <div class="login-link">
+            Sudah punya akun? <a href="login.html">Login di sini</a>
+        </div>
     </div>
 
     <script>
-        const API_URL = '/api';
-
-        function showAlert(message, type) {
-            const alertBox = document.getElementById('alertBox');
-            alertBox.textContent = message;
-            alertBox.className = `alert alert-${type} show`;
-            setTimeout(() => { alertBox.className = 'alert'; }, 5000);
-        }
-
         document.getElementById('registerForm').addEventListener('submit', async function(e) {
             e.preventDefault();
-            const fullname = document.getElementById('fullname').value.trim();
-            const username = document.getElementById('username').value.trim();
-            const email = document.getElementById('email').value.trim();
-            const phone = document.getElementById('phone').value.trim();
-            const password = document.getElementById('password').value;
-            const confirmPassword = document.getElementById('confirmPassword').value;
+            const btnSubmit = document.getElementById('btnSubmit');
+            const errorMsg = document.getElementById('errorMsg');
+            
+            btnSubmit.innerText = 'Memproses...';
+            btnSubmit.disabled = true;
+            errorMsg.style.display = 'none';
 
-            if (!fullname || !username || !password) return showAlert('Nama lengkap, username, dan password wajib diisi', 'error');
-            if (password.length < 6) return showAlert('Password minimal 6 karakter', 'error');
-            if (password !== confirmPassword) return showAlert('Konfirmasi password tidak cocok', 'error');
+            const data = {
+                fullname: document.getElementById('fullname').value,
+                username: document.getElementById('username').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                password: document.getElementById('password').value
+            };
 
             try {
-                const response = await fetch(`${API_URL}/users/register`, {
+                const response = await fetch('http://localhost:5000/api/users/register', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ fullname, username, email, phone, password })
+                    body: JSON.stringify(data)
                 });
+
                 const result = await response.json();
 
-                if (result.success) {
-                    showAlert('Registrasi berhasil! Silakan login.', 'success');
-                    setTimeout(() => { window.location.href = '/login'; }, 2000);
-                } else {
-                    showAlert(result.message, 'error');
+                if (!response.ok) {
+                    throw new Error(result.message || 'Registrasi gagal.');
                 }
+
+                alert("Registrasi berhasil! Silakan login.");
+                window.location.href = 'login.html';
+
             } catch (error) {
-                showAlert('Terjadi kesalahan. Coba lagi.', 'error');
+                errorMsg.innerText = error.message;
+                errorMsg.style.display = 'block';
+            } finally {
+                btnSubmit.innerText = 'Daftar Sekarang';
+                btnSubmit.disabled = false;
             }
         });
     </script>

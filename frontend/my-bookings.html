@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings - Lians Travel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #f0f4f8; color: #333; }
+        nav { background: #ffffff; padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .nav-brand h1 { color: #0f4c81; font-size: 24px; font-weight: 800; }
+        .nav-links { display: flex; gap: 30px; align-items: center; }
+        .nav-links a { text-decoration: none; color: #555; font-weight: 600; font-size: 15px; }
+        .nav-links a.active { color: #0f4c81; border-bottom: 2px solid #0f4c81; padding-bottom: 5px; }
+        
+        .container { max-width: 1000px; margin: 40px auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        h2 { color: #0f4c81; margin-bottom: 20px; border-left: 5px solid #0f4c81; padding-left: 15px; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; font-size: 14px; }
+        th { background: #f8fbfe; color: #0f4c81; font-weight: bold; }
+        
+        .status { padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+        .status.pending { background: #fff3cd; color: #856404; }
+        .status.confirmed { background: #d4edda; color: #155724; }
+        .status.completed { background: #cce5ff; color: #004085; }
+        .status.cancelled { background: #f8d7da; color: #721c24; }
+        
+        .btn-logout { background: #e74c3c; color: white; padding: 6px 12px; border-radius: 5px; border: none; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="nav-brand"><h1>LIANS TRAVEL</h1></div>
+        <div class="nav-links">
+            <a href="index.html">Beranda</a>
+            <a href="my-bookings.html" class="active">My Bookings</a>
+            <div id="navAuthArea"></div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2>Riwayat Pemesanan Saya</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Tanggal Pesan</th>
+                    <th>Kendaraan</th>
+                    <th>Tanggal Sewa</th>
+                    <th>Durasi</th>
+                    <th>Total Harga</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="bookingTableBody">
+                <tr><td colspan="6" style="text-align: center;">Memuat data...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", async function() {
+            const userString = localStorage.getItem('user');
+            const token = localStorage.getItem('token');
+            const navAuthArea = document.getElementById('navAuthArea');
+            const tableBody = document.getElementById('bookingTableBody');
+
+            if (!userString) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const user = JSON.parse(userString);
+            navAuthArea.innerHTML = `
+                <span style="font-weight: bold; color: #0f4c81; margin-right: 15px;">Halo, ${user.fullname}</span>
+                <button onclick="logout()" class="btn-logout">Logout</button>
+            `;
+
+            try {
+                // GANTI ENDPOINT INI SESUAI DENGAN ROUTE BACKEND ANDA
+                // Asumsi: GET /api/bookings/my-bookings
+                const response = await fetch('http://localhost:5000/api/bookings/my-bookings', {
+                    method: 'GET',
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+
+                if (!response.ok) throw new Error("Gagal mengambil data");
+
+                const result = await response.json();
+                // Sesuaikan dengan struktur response backend (result.data atau result.bookings)
+                const bookings = result.data || result.bookings || result; 
+
+                tableBody.innerHTML = ''; // Kosongkan loading
+
+                if (bookings.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="6" style="text-align: center;">Belum ada riwayat pemesanan.</td></tr>';
+                    return;
+                }
+
+                // Looping data dari database
+                bookings.forEach(b => {
+                    const tr = document.createElement('tr');
+                    const statusClass = b.status ? b.status.toLowerCase() : 'pending';
+                    
+                    tr.innerHTML = `
+                        <td>${new Date(b.created_at).toLocaleDateString('id-ID')}</td>
+                        <td>${b.vehicle}</td>
+                        <td>${new Date(b.start_date).toLocaleDateString('id-ID')}</td>
+                        <td>${b.duration} Hari</td>
+                        <td>Rp ${b.total_price ? b.total_price.toLocaleString('id-ID') : 'Menunggu Konfirmasi'}</td>
+                        <td><span class="status ${statusClass}">${b.status || 'pending'}</span></td>
+                    `;
+                    tableBody.appendChild(tr);
+                });
+
+            } catch (error) {
+                tableBody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: red;">Gagal memuat data. Pastikan server backend menyala.</td></tr>';
+            }
+        });
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>
