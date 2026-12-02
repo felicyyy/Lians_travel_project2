@@ -7,6 +7,7 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const exportRoutes = require('./src/routes/exportRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -19,6 +20,7 @@ const FRONTEND_DIR = path.join(__dirname, '..', 'frontend');
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use('/api/bookings', exportRoutes);
 
 // ---------- STATIC FRONTEND ----------
 // Semua asset (CSS, JS, gambar) dilayani dari ../frontend
@@ -73,3 +75,5 @@ app.listen(PORT, () => {
   console.log(`📝 Register: http://localhost:${PORT}/register`);
   console.log(`📊 Admin:    http://localhost:${PORT}/admin`);
 });
+
+module.exports = app;

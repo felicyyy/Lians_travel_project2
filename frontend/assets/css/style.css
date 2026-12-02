@@ -1258,3 +1258,15 @@ tr:hover {
     font-weight: bold;
     letter-spacing: 2px;
 }
+
+.stat-desc {
+    font-size: 0.75rem;
+    color: #6c757d;
+    margin-top: 8px;
+    line-height: 1.3;
+    font-weight: 400;
+}
+
+.stats-grid {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)) !important;
+}
