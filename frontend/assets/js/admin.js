@@ -8,22 +8,6 @@ if (!token || user.role !== 'admin') {
 
 const API_URL = '/api';
 
-function formatRupiahInput(input) {
-    let value = input.value.replace(/[^,\d]/g, '').toString();
-    let split = value.split(',');
-    let sisa = split[0].length % 3;
-    let rupiah = split[0].substr(0, sisa);
-    let ribuan = split[0].substr(sisa).match(/\d{3}/gi);
-
-    if (ribuan) {
-        let separator = sisa ? '.' : '';
-        rupiah += separator + ribuan.join('.');
-    }
-
-    rupiah = split[1] != undefined ? rupiah + ',' + split[1] : rupiah;
-    input.value = rupiah;
-}
-
 let bookingsData = [];
 let filteredData = [];
 let rentunerData = [];
@@ -77,14 +61,6 @@ function formatRupiah(angka) {
     return Number(angka).toLocaleString('id-ID');
 }
 
-function formatTanggal(dateString) {
-    if (!dateString) return '-';
-    try {
-        const date = new Date(dateString);
-        return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-    } catch (e) { return dateString; }
-}
-
 function formatTanggalPendek(dateString) {
     if (!dateString) return '-';
     try {
@@ -93,9 +69,10 @@ function formatTanggalPendek(dateString) {
     } catch (e) { return dateString; }
 }
 
+// Hanya memuat booking yang SUDAH DP (paid_only=true)
 async function loadData() {
     try {
-        const response = await fetch(`${API_URL}/bookings`);
+        const response = await fetch(`${API_URL}/bookings?paid_only=true`);
         const result = await response.json();
         if (result.success) {
             bookingsData = result.data;
@@ -148,7 +125,7 @@ function applyDateFilter() {
 function updateStatsCards() {
     const data = filteredData;
     const total = data.length;
-    let pending = 0, confirmed = 0, completed = 0, cancelled = 0;
+    let pending = 0, confirmed = 0, completed = 0;
     let revenue = 0;
 
     data.forEach(b => {
@@ -156,7 +133,6 @@ function updateStatsCards() {
         if (b.status === 'pending') pending++;
         else if (b.status === 'confirmed') { confirmed++; revenue += Number(finalPrice); }
         else if (b.status === 'completed') { completed++; revenue += Number(finalPrice); }
-        else if (b.status === 'cancelled') cancelled++;
     });
 
     document.getElementById('totalBookingStat').innerText = total;
@@ -266,11 +242,11 @@ function renderBookingsTable() {
             if (search && !b.fullname?.toLowerCase().includes(search) && !b.vehicle_name?.toLowerCase().includes(search)) return false;
             return true;
         })
-        .sort((a, b) => new Date(b.booking_time) - new Date(a.booking_time)); // Terbaru di atas
+        .sort((a, b) => new Date(b.booking_time) - new Date(a.booking_time));
 
     const tbody = document.getElementById('tableBody');
     if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="12" class="no-data">📭 Belum ada data</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="12" class="no-data">📭 Belum ada pesanan yang melakukan DP</td></tr>';
         document.getElementById('paginationControls').innerHTML = '';
         return;
     }
@@ -292,10 +268,9 @@ function renderBookingsTable() {
             cancelled: 'status-cancelled'
         }[b.status] || 'status-pending';
 
-        const isFilled = (b.unit_number && b.unit_number !== '') || (b.driver_name && b.driver_name !== '') || (b.driver_phone && b.driver_phone !== '') ? true : false;
+        const isFilled = (b.unit_number && b.unit_number !== '') || (b.driver_name && b.driver_name !== '') || (b.driver_phone && b.driver_phone !== '');
         const hasDP = Number(b.dp_amount) > 0;
         const isRentuner = b.is_rentuner === true;
-
         const finalPrice = b.manual_price || b.estimated_total || 0;
 
         html += `<tr>
@@ -303,9 +278,9 @@ function renderBookingsTable() {
             <td>${b.fullname}</td>
             <td>${b.phone || '-'}<br><small>${b.email || '-'}</small></td>
             <td>${b.vehicle_name || '-'}</td>
-            <td>${b.is_outside_city ? '🚗 Luar Kota' : '📍 Dalam Kota'}</td>
-            <td>${b.pickup_location || '-'}</td>
-            <td>${b.destination || '-'}</td>
+            <td>${b.with_driver ? '🚗 Pakai Supir' : '🔑 Lepas Kunci'}</td>
+            <td>${b.with_driver ? (b.pickup_location || '-') : (b.key_pickup_method || 'Kantor Lians Travel')}</td>
+            <td>${b.notes || '-'}</td>
             <td>${formatTanggalPendek(b.start_date)} - ${formatTanggalPendek(b.end_date)}</td>
             <td>${b.rental_days || 1} hari</td>
             <td>
@@ -321,7 +296,8 @@ function renderBookingsTable() {
                 </select>
                 <span class="status-badge ${statusClass}">${(b.status || 'pending').toUpperCase()}</span>
                 ${isRentuner ? '<br><span style="background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 20px; font-size: 0.65rem; font-weight: 700; margin-top: 4px; display: inline-block;"><i class="fas fa-handshake"></i> RENTUNER</span>' : ''}
-                ${hasDP ? '<br><span style="background: #d1fae5; color: #065f46; padding: 2px 8px; border-radius: 20px; font-size: 0.65rem; font-weight: 700; margin-top: 4px; display: inline-block;"><i class="fas fa-money-bill"></i> DP: Rp ' + formatRupiah(b.dp_amount) + '</span>' : ''}
+                ${hasDP ? `<br><span style="background: #d1fae5; color: #065f46; padding: 2px 8px; border-radius: 20px; font-size: 0.65rem; font-weight: 700; margin-top: 4px; display: inline-block;"><i class="fas fa-money-bill"></i> DP ${b.dp_percentage || ''}%: Rp ${formatRupiah(b.dp_amount)}</span>` : ''}
+                ${b.dp_proof_url ? `<br><a href="${b.dp_proof_url}" target="_blank" style="font-size: 0.7rem; color: #0f4c81; font-weight: 700; text-decoration: underline;"><i class="fas fa-image"></i> Lihat Bukti DP</a>` : ''}
                 ${Number(b.additional_units) > 0 ? '<br><span style="background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 20px; font-size: 0.65rem; font-weight: 700; margin-top: 4px; display: inline-block;"><i class="fas fa-plus-circle"></i> +' + b.additional_units + ' unit (' + formatTanggalPendek(b.additional_unit_date) + ')</span>' : ''}
             </td>
             <td style="display: flex; gap: 6px; align-items: center; flex-wrap: nowrap;">
@@ -365,9 +341,7 @@ function renderBookingsTable() {
         btn.addEventListener('click', function() {
             const id = this.getAttribute('data-id');
             const booking = bookingsData.find(b => b.booking_id == id);
-            if (booking) {
-                openDetailModal(booking);
-            }
+            if (booking) openDetailModal(booking);
         });
     });
 
@@ -395,7 +369,7 @@ function renderPagination(totalPages) {
     const container = document.getElementById('paginationControls');
     container.innerHTML = '';
 
-    if (totalPages <= 1) return; 
+    if (totalPages <= 1) return;
 
     const prevBtn = document.createElement('button');
     prevBtn.className = 'pagination-btn';
@@ -410,7 +384,6 @@ function renderPagination(totalPages) {
     container.appendChild(prevBtn);
 
     for (let i = 1; i <= totalPages; i++) {
-        
         if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
             const pageBtn = document.createElement('button');
             pageBtn.className = `pagination-btn ${i === currentPage ? 'active' : ''}`;
@@ -473,9 +446,7 @@ function renderRentunerTable() {
             <td>${formatTanggalPendek(b.start_date)} - ${formatTanggalPendek(b.end_date)}</td>
             <td>Rp ${formatRupiah(b.estimated_total || 0)}</td>
             <td style="color: #b45309; font-weight: 700;">Rp ${formatRupiah(b.manual_price || b.estimated_total || 0)}</td>
-            <td>
-                <span class="status-badge ${statusClass}">${(b.status || 'pending').toUpperCase()}</span>
-            </td>
+            <td><span class="status-badge ${statusClass}">${(b.status || 'pending').toUpperCase()}</span></td>
             <td>
                 <button class="action-btn detail-btn-rentuner" data-id="${b.booking_id}" style="background: #e6f0f5; color: #1f6e8c; border: none; padding: 6px 14px; border-radius: 30px; cursor: pointer; font-weight: 600;">
                     <i class="fas fa-edit"></i> Detail
@@ -508,16 +479,22 @@ function openDetailModal(booking) {
     document.getElementById('detailUnitNumber').value = booking.unit_number || '';
     document.getElementById('detailDriverName').value = booking.driver_name || '';
     document.getElementById('detailDriverPhone').value = booking.driver_phone || '';
-    
+
     document.getElementById('detailIsRentuner').checked = booking.is_rentuner === true;
     document.getElementById('detailPartnerCompany').value = booking.partner_company || '';
-    
+
     const manualPriceVal = booking.manual_price ? Number(booking.manual_price) : '';
     const dpAmountVal = booking.dp_amount ? Number(booking.dp_amount) : '';
-    
+
     document.getElementById('detailManualPrice').value = manualPriceVal ? manualPriceVal.toLocaleString('id-ID') : '';
     document.getElementById('detailDpAmount').value = dpAmountVal ? dpAmountVal.toLocaleString('id-ID') : '';
-    
+
+    const proofBox = document.getElementById('detailDpProofBox');
+    if (booking.dp_proof_url) {
+        proofBox.innerHTML = `<a href="${booking.dp_proof_url}" target="_blank" style="display:inline-block; background:#e0f2fe; color:#0369a1; padding:8px 14px; border-radius:10px; font-weight:700; text-decoration:none;"><i class="fas fa-receipt"></i> Lihat Bukti Transfer DP (${booking.dp_percentage || 0}%)</a>`;
+    } else {
+        proofBox.innerHTML = '';
+    }
 
     document.getElementById('detailDpDate').value = booking.dp_date ? booking.dp_date.substring(0, 10) : '';
     document.getElementById('detailAdditionalUnits').value = booking.additional_units || '';
@@ -530,8 +507,7 @@ function openDetailModal(booking) {
 
 function toggleRentunerFields() {
     const isChecked = document.getElementById('detailIsRentuner').checked;
-    const rentunerFields = document.getElementById('rentunerFields');
-    rentunerFields.style.display = isChecked ? 'block' : 'none';
+    document.getElementById('rentunerFields').style.display = isChecked ? 'block' : 'none';
 }
 
 document.getElementById('detailIsRentuner').addEventListener('change', toggleRentunerFields);
@@ -565,7 +541,6 @@ document.getElementById('detailForm').addEventListener('submit', async function(
         additional_unit_date: document.getElementById('detailAdditionalUnitDate').value || null,
         admin_notes: document.getElementById('detailAdminNotes').value.trim() || null
     };
-    // ----------------------------------------------
 
     if (isRentuner && !data.partner_company) {
         showToast('⚠️ Isi nama perusahaan rekan untuk fitur Rentuner');
@@ -597,11 +572,10 @@ document.getElementById('detailForm').addEventListener('submit', async function(
     }
 });
 
-
 document.getElementById('btnAddRentuner')?.addEventListener('click', async function() {
     document.getElementById('addRentunerModal').style.display = 'flex';
     document.getElementById('rnStartDate').min = new Date().toISOString().split('T')[0];
-    
+
     const select = document.getElementById('rnVehicle');
     select.innerHTML = '<option value="">-- Pilih Kendaraan --</option>';
     try {
@@ -634,7 +608,6 @@ document.getElementById('addRentunerForm')?.addEventListener('submit', async fun
 
     const vehicleId = document.getElementById('rnVehicle').value;
     const selectedOption = document.getElementById('rnVehicle').options[document.getElementById('rnVehicle').selectedIndex];
-    
     const rawManualPrice = document.getElementById('rnManualPrice').value.replace(/\./g, '');
 
     const data = {
@@ -646,11 +619,8 @@ document.getElementById('addRentunerForm')?.addEventListener('submit', async fun
         start_date: document.getElementById('rnStartDate').value,
         rental_days: parseInt(document.getElementById('rnRentalDays').value),
         manual_price: parseFloat(rawManualPrice),
-        
         is_rentuner: true,
         email: null,
-        is_outside_city: false,
-        additional_charge: 0,
         notes: 'Pesanan via fitur Rentuner'
     };
 
@@ -688,7 +658,7 @@ document.getElementById('detailDpAmount')?.addEventListener('keyup', function() 
     formatRupiahInput(this);
 });
 
-
+// Cek Ketersediaan (Stok berkurang hanya untuk pesanan yang SUDAH DP)
 document.getElementById('checkAvailabilityBtn')?.addEventListener('click', async function() {
     const date = document.getElementById('checkAvailabilityDate').value;
     if (!date) return showToast('Pilih tanggal terlebih dahulu');
@@ -699,37 +669,30 @@ document.getElementById('checkAvailabilityBtn')?.addEventListener('click', async
         if (!vehicleResult.success) return showToast('Gagal mengambil data kendaraan');
 
         const vehicles = vehicleResult.data;
-        const bookingResponse = await fetch(`${API_URL}/bookings`);
+        const bookingResponse = await fetch(`${API_URL}/bookings?paid_only=true`);
         const bookingResult = await bookingResponse.json();
         const bookings = bookingResult.success ? bookingResult.data : [];
 
         const bookedCount = {};
         vehicles.forEach(v => { bookedCount[v.vehicle_id] = 0; });
 
-        const vehicleMap = {};
-        vehicles.forEach(v => {
-            const shortName = v.vehicle_name.split(' - ')[0] || v.vehicle_name;
-            vehicleMap[shortName.toLowerCase()] = v.vehicle_id;
-            vehicleMap[v.vehicle_name.toLowerCase()] = v.vehicle_id;
-        });
-
         bookings.forEach(b => {
-            if (b.status === 'cancelled' || b.status === 'pending') return;
-            if (date >= b.start_date && date <= b.end_date) {
-                let foundId = null;
-                const bookingName = b.vehicle_name || '';
-                for (const [name, id] of Object.entries(vehicleMap)) {
-                    if (bookingName.toLowerCase().includes(name) || name.includes(bookingName.toLowerCase())) {
-                        foundId = id;
-                        break;
-                    }
+            if (b.status === 'cancelled') return;
+            const hasPaidDP = Number(b.dp_amount) > 0 || b.status === 'confirmed' || b.status === 'completed';
+            if (!hasPaidDP) return;
+
+            const startStr = b.start_date ? b.start_date.substring(0, 10) : '';
+            const endStr = b.end_date ? b.end_date.substring(0, 10) : '';
+
+            if (date >= startStr && date <= endStr) {
+                if (bookedCount[b.vehicle_id] !== undefined) {
+                    bookedCount[b.vehicle_id]++;
                 }
-                if (foundId && bookedCount[foundId] !== undefined) bookedCount[foundId]++;
             }
         });
 
         const container = document.getElementById('availabilityResult');
-        let html = `<h4 style="margin-bottom: 12px;">📅 Ketersediaan Tanggal ${date}</h4>
+        let html = `<h4 style="margin-bottom: 12px;">📅 Ketersediaan Tanggal ${date} (Berdasarkan Unit Ter-DP)</h4>
                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px;">`;
 
         let totalAvailable = 0;
@@ -751,7 +714,7 @@ document.getElementById('checkAvailabilityBtn')?.addEventListener('click', async
                     <div>
                         <span style="font-weight: 600;">${v.vehicle_name}</span>
                         <br>
-                        <small style="color: #6c757d;">Stok: ${stock} unit | Dipesan: ${booked} unit</small>
+                        <small style="color: #6c757d;">Stok: ${stock} unit | Ter-DP: ${booked} unit</small>
                     </div>
                     <span style="font-weight: 700; color: ${textColor}; font-size: 1rem;">${statusText}</span>
                 </div>
@@ -770,7 +733,6 @@ document.getElementById('checkAvailabilityBtn')?.addEventListener('click', async
     }
 });
 
-
 menuStats.addEventListener('click', function() {
     statsPage.style.display = 'block';
     bookingsPage.style.display = 'none';
@@ -788,7 +750,7 @@ menuBookings.addEventListener('click', function() {
     menuStats.classList.remove('active');
     menuBookings.classList.add('active');
     menuRentuner.classList.remove('active');
-    currentPage = 1; 
+    currentPage = 1;
     renderBookingsTable();
     updateBookingStats();
 });
@@ -804,9 +766,8 @@ menuRentuner.addEventListener('click', async function() {
     renderRentunerTable();
 });
 
-
 document.getElementById('applyFilterBtn').addEventListener('click', function() {
-    currentPage = 1; 
+    currentPage = 1;
     applyDateFilter();
 });
 document.getElementById('exportFilteredBtn').addEventListener('click', function() {
@@ -819,7 +780,7 @@ document.getElementById('exportAllBtn').addEventListener('click', function() {
 document.getElementById('refreshBtn').addEventListener('click', async function() {
     await loadData();
     filteredData = [...bookingsData];
-    currentPage = 1; 
+    currentPage = 1;
     renderBookingsTable();
     updateBookingStats();
     refreshAllStats();
@@ -833,15 +794,14 @@ document.getElementById('refreshRentunerBtn').addEventListener('click', async fu
 });
 
 document.getElementById('statusFilter').addEventListener('change', function() {
-    currentPage = 1; 
+    currentPage = 1;
     renderBookingsTable();
 });
 document.getElementById('searchInput').addEventListener('input', function() {
-    currentPage = 1; 
+    currentPage = 1;
     renderBookingsTable();
 });
 document.getElementById('searchRentuner').addEventListener('input', renderRentunerTable);
-
 
 function exportCSV(data, filename) {
     if (data.length === 0) {
@@ -849,10 +809,12 @@ function exportCSV(data, filename) {
         return;
     }
 
-    let csv = "ID,Nama,Email,No HP,Kendaraan,Rute,Penjemputan,Tujuan,Tanggal Mulai,Tanggal Selesai,Durasi,Total,Status,Unit,Driver,HP Driver\n";
+    let csv = "ID,Nama,Email,No HP,Kendaraan,Layanan Supir,Jemput/Ambil Kunci,Keterangan,Tanggal Mulai,Tanggal Selesai,Durasi,Total,DP (%),DP (Rp),Status,Unit,Driver,HP Driver\n";
     data.forEach(b => {
         const finalPrice = b.manual_price || b.estimated_total || 0;
-        csv += `${b.booking_code || b.booking_id},${b.fullname},${b.email || ''},${b.phone || ''},${b.vehicle_name || ''},${b.is_outside_city ? 'Luar Kota' : 'Dalam Kota'},${b.pickup_location || ''},${b.destination || ''},${formatTanggalPendek(b.start_date)},${formatTanggalPendek(b.end_date)},${b.rental_days || 1},${finalPrice},${b.status},${b.unit_number || ''},${b.driver_name || ''},${b.driver_phone || ''}\n`;
+        const driverMode = b.with_driver ? 'Pakai Supir' : 'Lepas Kunci';
+        const locationInfo = b.with_driver ? (b.pickup_location || '') : (b.key_pickup_method || '');
+        csv += `${b.booking_code || b.booking_id},"${b.fullname}",${b.email || ''},${b.phone || ''},"${b.vehicle_name || ''}",${driverMode},"${locationInfo}","${(b.notes || '').replace(/"/g, '""')}",${formatTanggalPendek(b.start_date)},${formatTanggalPendek(b.end_date)},${b.rental_days || 1},${finalPrice},${b.dp_percentage || 0},${b.dp_amount || 0},${b.status},${b.unit_number || ''},"${b.driver_name || ''}",${b.driver_phone || ''}\n`;
     });
 
     const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
@@ -870,12 +832,5 @@ async function init() {
     currentPage = 1;
     refreshAllStats();
 }
-
-document.getElementById('detailManualPrice')?.addEventListener('keyup', function() {
-    formatRupiahInput(this);
-});
-document.getElementById('detailDpAmount')?.addEventListener('keyup', function() {
-    formatRupiahInput(this);
-});
 
 init();

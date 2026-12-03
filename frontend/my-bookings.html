@@ -7,477 +7,418 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #f2f6f9; color: #1e293b; }
+        body { background-color: #f0f4f8; color: #333; }
 
-        /* NAVBAR */
-        nav {
-            background: #ffffff;
-            padding: 15px 5%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-        .nav-brand h1 {
-            font-size: 23px;
-            font-weight: 800;
-            letter-spacing: 0.5px;
-            color: #103c5c;
-        }
-        .nav-brand h1 span {
-            color: #2b7a9b;
-        }
-        .nav-brand p {
-            color: #64748b;
-            font-size: 12px;
-            margin-top: 2px;
-        }
-        .nav-links {
-            display: flex;
-            gap: 28px;
-            align-items: center;
-        }
-        .nav-links a {
-            text-decoration: none;
-            color: #475569;
-            font-weight: 600;
-            font-size: 15px;
-            padding-bottom: 4px;
-            transition: 0.2s;
-        }
-        .nav-links a:hover,
-        .nav-links a.active {
-            color: #1d6f8a;
-            border-bottom: 2px solid #1d6f8a;
-        }
-        .nav-auth {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        .btn-logout {
-            background: #e74c3c;
-            color: white;
-            padding: 6px 12px;
-            border-radius: 6px;
-            border: none;
-            cursor: pointer;
-            font-size: 13px;
-            font-weight: 600;
-        }
+        /* NAVBAR (DISAMAKAN PERSIS DENGAN INDEX.HTML) */
+        nav { background: #ffffff; padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; }
+        .nav-brand h1 { color: #0f4c81; font-size: 24px; font-weight: 800; letter-spacing: 1px; }
+        .nav-brand p { color: #666; font-size: 12px; margin-top: 3px; }
+        .nav-links { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+        .nav-links a { text-decoration: none; color: #555; font-weight: 600; font-size: 15px; transition: 0.3s; }
+        .nav-links a:hover, .nav-links a.active { color: #0f4c81; border-bottom: 2px solid #0f4c81; padding-bottom: 5px; }
+        .nav-auth { display: flex; align-items: center; gap: 15px; }
+        .btn-logout { background: #e74c3c; color: white !important; padding: 6px 12px; border-radius: 5px; text-decoration: none; font-size: 14px; border: none; cursor: pointer; }
 
-        /* CONTAINER */
-        .container {
-            max-width: 1120px;
-            margin: 34px auto 60px;
-            padding: 0 20px;
-        }
+        /* CART BUTTON */
+        .btn-cart-nav { background: #e6f3fb; color: #0f4c81; border: 1.5px solid #0f4c81; padding: 8px 16px; border-radius: 25px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: 0.2s; }
+        .btn-cart-nav:hover { background: #0f4c81; color: white; }
+        .cart-badge { background: #e74c3c; color: white; font-size: 12px; padding: 2px 7px; border-radius: 50%; font-weight: 800; }
 
-        .booking-list {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
+        /* CONTAINER & BOOKING CARDS */
+        .container { max-width: 1050px; margin: 35px auto; padding: 0 20px; }
+        .page-header { margin-bottom: 24px; }
+        .page-header h2 { color: #0f4c81; font-size: 28px; }
+        .page-header p { color: #666; font-size: 14px; margin-top: 4px; }
 
-        /* BOOKING CARD */
-        .booking-card {
-            background: #ffffff;
-            border-radius: 18px;
-            padding: 24px 28px;
-            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
-            border-left: 5px solid #b45309;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-        .booking-card:hover {
-            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-        }
+        .booking-card { background: white; border-radius: 18px; padding: 24px; margin-bottom: 20px; box-shadow: 0 6px 20px rgba(0,0,0,0.05); border-left: 6px solid #0f4c81; }
+        .booking-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid #edf2f7; padding-bottom: 14px; margin-bottom: 16px; }
+        .booking-code { font-weight: 800; color: #0f4c81; font-size: 16px; }
 
-        /* Warna garis kiri sesuai status */
-        .booking-card.border-pending { border-left-color: #b45309; }
-        .booking-card.border-confirmed { border-left-color: #15803d; }
-        .booking-card.border-completed { border-left-color: #1d4ed8; }
-        .booking-card.border-cancelled { border-left-color: #b91c1c; }
+        .badge { padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+        .badge-pending { background: #fef3c7; color: #b45309; }
+        .badge-confirmed { background: #d1fae5; color: #065f46; }
+        .badge-completed { background: #dbeafe; color: #1e40af; }
+        .badge-cancelled { background: #fee2e2; color: #991b1b; }
 
-        /* HEADER CARD */
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding-bottom: 16px;
-            margin-bottom: 20px;
-            border-bottom: 1px solid #e2e8f0;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-        .trx-code {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 14px;
-            font-weight: 700;
-            color: #1d6f8a;
-            letter-spacing: 0.3px;
-        }
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+        .info-item label { display: block; font-size: 11.5px; color: #718096; text-transform: uppercase; font-weight: 700; margin-bottom: 3px; }
+        .info-item span { font-size: 14.5px; font-weight: 600; color: #1a202c; }
 
-        /* STATUS BADGE */
-        .status-badge {
-            padding: 5px 14px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        .status-badge.pending { background: #fef3c7; color: #b45309; }
-        .status-badge.confirmed { background: #dcfce7; color: #15803d; }
-        .status-badge.completed { background: #dbeafe; color: #1d4ed8; }
-        .status-badge.cancelled { background: #fee2e2; color: #b91c1c; }
+        /* BOX PEMBAYARAN DP */
+        .dp-box { background: #f0f9ff; border: 1.5px solid #bae6fd; border-radius: 14px; padding: 18px; margin-top: 12px; }
+        .dp-box.paid { background: #ecfdf5; border-color: #a7f3d0; }
+        .dp-box h4 { color: #0369a1; margin-bottom: 10px; font-size: 15px; }
+        .dp-box.paid h4 { color: #065f46; }
 
-        /* GRID DETAIL 5 KOLOM */
-        .card-grid {
-            display: grid;
-            grid-template-columns: repeat(5, minmax(0, 1fr));
-            gap: 22px 18px;
-        }
-        .info-item .label {
-            font-size: 11px;
-            font-weight: 700;
-            color: #64748b;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-            margin-bottom: 5px;
-        }
-        .info-item .value {
-            font-size: 14.5px;
-            font-weight: 700;
-            color: #1e293b;
-            line-height: 1.4;
-            word-break: break-word;
-        }
-        .info-item .sub-value {
-            font-size: 12.5px;
-            font-weight: 600;
-            color: #475569;
-            margin-top: 2px;
-            word-break: break-all;
-        }
+        .dp-form-grid { display: grid; grid-template-columns: 1fr 1fr auto; gap: 14px; align-items: end; margin-top: 12px; }
+        .dp-form-grid label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #1e293b; }
+        .dp-form-grid select, .dp-form-grid input[type="file"] { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 10px; background: white; font-size: 13.5px; }
 
-        /* INFO DRIVER JIKA SUDAH CONFIRMED */
-        .driver-strip {
-            margin-top: 18px;
-            padding: 12px 16px;
-            background: #f0fdf4;
-            border: 1px solid #bbf7d0;
-            border-radius: 10px;
-            font-size: 13px;
-            color: #166534;
-            display: flex;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
+        .btn-upload-dp { background: #0f4c81; color: white; border: none; padding: 11px 20px; border-radius: 10px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+        .btn-upload-dp:hover { background: #09355c; }
+        .btn-cancel { background: #fee2e2; color: #b91c1c; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 12px; }
 
-        /* TOMBOL BATALKAN */
-        .card-actions {
-            margin-top: 20px;
-        }
-        .btn-cancel {
-            background: #fee2e2;
-            color: #dc2626;
-            border: none;
-            padding: 9px 18px;
-            border-radius: 999px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            transition: background 0.2s;
-        }
-        .btn-cancel:hover {
-            background: #fecaca;
-        }
-        .btn-cancel:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
+        /* MODAL KERANJANG */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 1000; justify-content: center; align-items: center; padding: 20px; }
+        .modal-box { background: white; border-radius: 20px; max-width: 680px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,0.25); }
+        .cart-item { border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #f8fafc; }
+        .cart-item-info h4 { color: #0f4c81; margin-bottom: 4px; }
+        .cart-item-info p { font-size: 13px; color: #555; margin: 2px 0; }
+        .btn-remove-cart { background: #fee2e2; color: #b91c1c; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+        .btn-submit { width: 100%; background: #0f4c81; color: white; padding: 15px; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-submit:hover { background: #0a3459; }
 
-        /* STATE KOSONG / LOADING */
-        .state-box {
-            background: #ffffff;
-            border-radius: 16px;
-            padding: 50px 20px;
-            text-align: center;
-            color: #64748b;
-            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
-        }
-        .state-box a {
-            display: inline-block;
-            margin-top: 14px;
-            background: #1d6f8a;
-            color: #ffffff;
-            padding: 10px 20px;
-            border-radius: 8px;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 14px;
-        }
-
-        @media (max-width: 960px) {
-            .card-grid {
-                grid-template-columns: repeat(3, minmax(0, 1fr));
-            }
-        }
-        @media (max-width: 600px) {
-            .card-grid {
-                grid-template-columns: 1fr;
-                gap: 14px;
-            }
-            .booking-card {
-                padding: 20px;
-            }
+        @media (max-width: 768px) {
+            .dp-form-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
 
+    <!-- NAVBAR -->
     <nav>
         <div class="nav-brand">
-            <h1>LIANS <span>TRAVEL</span></h1>
-            <p><i class="fas fa-map-marker-alt"></i> Manado · Rental Transportasi</p>
+            <h1>LIANS TRAVEL</h1>
+            <p><i class="fas fa-map-marker-alt"></i> Manado - Rental Transportasi</p>
         </div>
         <div class="nav-links">
             <a href="index.html">Beranda</a>
             <a href="my-bookings.html" class="active">My Bookings</a>
+            <button type="button" class="btn-cart-nav" onclick="openCartModal()">
+                <i class="fas fa-shopping-cart"></i> Keranjang <span class="cart-badge" id="cartCount">0</span>
+            </button>
             <div class="nav-auth" id="navAuthArea"></div>
         </div>
     </nav>
 
     <div class="container">
-        <div id="bookingList" class="booking-list">
-            <div class="state-box">
-                <i class="fas fa-spinner fa-spin" style="font-size: 24px; color: #1d6f8a; margin-bottom: 10px;"></i>
-                <p>Memuat riwayat pemesanan Anda...</p>
+        <div class="page-header">
+            <h2><i class="fas fa-receipt"></i> Pesanan Saya (My Bookings)</h2>
+            <p>Pilih persentase DP (Uang Muka) dan unggah bukti transfer agar unit kendaraan Anda terkunci dan diproses admin.</p>
+        </div>
+
+        <div id="myBookingsList">
+            <p style="text-align:center; padding:40px; color:#666;">Memuat riwayat pemesanan...</p>
+        </div>
+    </div>
+
+    <!-- MODAL KERANJANG BOOKING -->
+    <div class="modal-overlay" id="cartModal">
+        <div class="modal-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; border-bottom: 1px solid #eee; padding-bottom: 12px;">
+                <h2 style="color: #0f4c81; font-size: 20px;"><i class="fas fa-shopping-cart"></i> Keranjang Pemesanan Anda</h2>
+                <button onclick="closeCartModal()" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #666;">&times;</button>
+            </div>
+
+            <div id="cartItemsContainer"></div>
+
+            <div id="cartFooter" style="margin-top: 20px; border-top: 2px solid #f0f4f8; padding-top: 16px; display: none;">
+                <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: 800; color: #0f4c81; margin-bottom: 16px;">
+                    <span>Total Estimasi Sewa:</span>
+                    <span id="cartTotalAmount">Rp 0</span>
+                </div>
+                <button type="button" class="btn-submit" id="btnCheckoutCart" onclick="checkoutCart()">
+                    <i class="fas fa-check-circle"></i> Checkout Semua Pesanan (<span id="cartCheckoutCount">0</span> Unit)
+                </button>
             </div>
         </div>
     </div>
 
     <script>
-        async function loadMyBookings() {
-            const userString = localStorage.getItem('user');
-            const token = localStorage.getItem('token');
-            const navAuthArea = document.getElementById('navAuthArea');
-            const bookingList = document.getElementById('bookingList');
+        const API_URL = 'http://localhost:5000/api';
+        const token = localStorage.getItem('token');
+        const user = JSON.parse(localStorage.getItem('user') || 'null');
+        let bookingCart = JSON.parse(localStorage.getItem('lians_booking_cart') || '[]');
 
-            if (!userString || !token) {
-                window.location.href = 'login.html';
-                return;
-            }
+        if (!token || !user) {
+            alert('Silakan login terlebih dahulu untuk melihat pesanan Anda.');
+            window.location.href = 'login.html';
+        }
 
-            const user = JSON.parse(userString);
+        // Render Nama Pengguna & Tombol Logout di Navbar
+        const navAuthArea = document.getElementById('navAuthArea');
+        if (user) {
             const namaUser = user.fullname || user.username || 'Pengguna';
-
             navAuthArea.innerHTML = `
-                <span style="font-weight: 700; color: #103c5c; font-size: 14px;">Halo, ${namaUser}</span>
+                <span style="font-weight: bold; color: #0f4c81; margin-right: 10px;">Halo, ${namaUser}</span>
                 <button onclick="logout()" class="btn-logout">Logout</button>
             `;
+        } else {
+            navAuthArea.innerHTML = `<a href="login.html">Login</a>`;
+        }
+
+        function updateCartBadge() {
+            document.getElementById('cartCount').innerText = bookingCart.length;
+            localStorage.setItem('lians_booking_cart', JSON.stringify(bookingCart));
+        }
+
+        function openCartModal() {
+            const container = document.getElementById('cartItemsContainer');
+            const footer = document.getElementById('cartFooter');
+
+            if (bookingCart.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#666; padding:30px;">Keranjang booking Anda masih kosong.</p>';
+                footer.style.display = 'none';
+            } else {
+                let total = 0;
+                container.innerHTML = bookingCart.map((item, idx) => {
+                    total += item.subtotal;
+                    return `
+                        <div class="cart-item">
+                            <div class="cart-item-info">
+                                <h4>${idx + 1}. ${item.vehicle_name}</h4>
+                                <p><i class="fas fa-calendar"></i> Mulai: <strong>${item.start_date}</strong> (${item.rental_days} hari)</p>
+                                <p><i class="fas fa-user-tie"></i> ${item.with_driver ? 'Pakai Supir · Jemput: ' + item.pickup_location : 'Tanpa Supir · ' + item.key_pickup_method}</p>
+                                ${item.notes ? `<p><i class="fas fa-sticky-note"></i> Ket: ${item.notes}</p>` : ''}
+                                <p style="color:#0f4c81; font-weight:700;">Estimasi: Rp ${item.subtotal.toLocaleString('id-ID')}</p>
+                            </div>
+                            <button type="button" class="btn-remove-cart" onclick="removeFromCart(${idx})"><i class="fas fa-trash"></i></button>
+                        </div>
+                    `;
+                }).join('');
+
+                document.getElementById('cartTotalAmount').innerText = 'Rp ' + total.toLocaleString('id-ID');
+                document.getElementById('cartCheckoutCount').innerText = bookingCart.length;
+                footer.style.display = 'block';
+            }
+
+            document.getElementById('cartModal').style.display = 'flex';
+        }
+
+        function closeCartModal() {
+            document.getElementById('cartModal').style.display = 'none';
+        }
+
+        function removeFromCart(index) {
+            bookingCart.splice(index, 1);
+            updateCartBadge();
+            openCartModal();
+        }
+
+        async function checkoutCart() {
+            if (bookingCart.length === 0) return;
+            const btn = document.getElementById('btnCheckoutCart');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memproses Pesanan...';
 
             try {
-                const params = new URLSearchParams();
-                if (user.phone) params.append('phone', user.phone);
-                if (user.email) params.append('email', user.email);
-
-                const response = await fetch(`http://localhost:5000/api/bookings/my-bookings?${params.toString()}`, {
-                    method: 'GET',
-                    headers: { 'Authorization': 'Bearer ' + token }
-                });
-
-                if (response.status === 401) {
-                    localStorage.clear();
-                    window.location.href = 'login.html';
-                    return;
+                for (const item of bookingCart) {
+                    const res = await fetch(`${API_URL}/bookings`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': 'Bearer ' + token
+                        },
+                        body: JSON.stringify(item)
+                    });
+                    const result = await res.json();
+                    if (!res.ok) throw new Error(`${item.vehicle_name}: ${result.message}`);
                 }
 
-                if (!response.ok) throw new Error("Gagal mengambil data");
-
-                const result = await response.json();
-                const bookings = result.data || result.bookings || result;
-
-                if (!Array.isArray(bookings) || bookings.length === 0) {
-                    bookingList.innerHTML = `
-                        <div class="state-box">
-                            <i class="fas fa-calendar-times" style="font-size: 36px; color: #94a3b8; margin-bottom: 12px;"></i>
-                            <p style="font-size: 16px; font-weight: 600; color: #334155;">Belum ada riwayat pemesanan.</p>
-                            <p style="font-size: 13px; margin-top: 4px;">Pesan kendaraan pertama Anda di halaman Beranda.</p>
-                            <a href="index.html">Booking Sekarang</a>
-                        </div>
-                    `;
-                    return;
-                }
-
-                bookingList.innerHTML = '';
-
-                bookings.forEach(b => {
-                    const statusRaw = (b.status || 'pending').toLowerCase();
-                    const kodeTrx = b.booking_code || `TRX-${b.booking_id}`;
-                    const namaPemesan = b.fullname || user.fullname || '-';
-                    const kontakHp = b.phone || user.phone || '-';
-                    const kontakEmail = b.email || user.email || '';
-
-                    // Format kendaraan + harga per hari (misal: Toyota Innova Zenix - Rp 500k/hari)
-                    const namaKendaraan = b.vehicle_name || b.vehicle || '-';
-                    const hargaHarian = Number(b.vehicle_price_per_day || 0);
-                    const infoHargaHarian = hargaHarian > 0
-                        ? ` - Rp ${Math.round(hargaHarian / 1000).toLocaleString('id-ID')}k/hari`
-                        : '';
-
-                    // Format mulai sewa: YYYY-MM-DD (X hari)
-                    const tglMulai = b.start_date ? String(b.start_date).slice(0, 10) : '-';
-                    const durasi = b.rental_days || b.duration || 1;
-
-                    // Format estimasi total
-                    const totalHarga = Number(b.estimated_total || 0);
-                    const totalFormatted = totalHarga > 0
-                        ? `Rp ${totalHarga.toLocaleString('id-ID')}`
-                        : 'Menunggu Konfirmasi';
-
-                    // Format booking date (contoh: 8/6/2026)
-                    const tglBooking = b.booking_time
-                        ? new Date(b.booking_time).toLocaleDateString('id-ID')
-                        : '-';
-
-                    const penjemputan = b.pickup_location || '-';
-                    const tujuan = b.destination || '-';
-
-                    const card = document.createElement('div');
-                    card.className = `booking-card border-${statusRaw}`;
-
-                    card.innerHTML = `
-                        <div class="card-header">
-                            <div class="trx-code">
-                                <i class="fas fa-receipt"></i>
-                                <span>${kodeTrx}</span>
-                            </div>
-                            <span class="status-badge ${statusRaw}">${statusRaw.toUpperCase()}</span>
-                        </div>
-
-                        <div class="card-grid">
-                            <div class="info-item">
-                                <div class="label">NAMA PEMESAN</div>
-                                <div class="value">${namaPemesan}</div>
-                            </div>
-
-                            <div class="info-item">
-                                <div class="label">KONTAK</div>
-                                <div class="value">${kontakHp}</div>
-                                ${kontakEmail ? `<div class="sub-value">${kontakEmail}</div>` : ''}
-                            </div>
-
-                            <div class="info-item">
-                                <div class="label">KENDARAAN</div>
-                                <div class="value">${namaKendaraan}${infoHargaHarian}</div>
-                            </div>
-
-                            <div class="info-item">
-                                <div class="label">MULAI SEWA</div>
-                                <div class="value">${tglMulai} (${durasi} hari)</div>
-                            </div>
-
-                            <div class="info-item">
-                                <div class="label">ESTIMASI TOTAL</div>
-                                <div class="value">${totalFormatted}</div>
-                            </div>
-
-                            <div class="info-item">
-                                <div class="label">PENJEMPUTAN</div>
-                                <div class="value">${penjemputan}</div>
-                            </div>
-
-                            <div class="info-item">
-                                <div class="label">TUJUAN</div>
-                                <div class="value">${tujuan}</div>
-                            </div>
-
-                            <div class="info-item">
-                                <div class="label">BOOKING DATE</div>
-                                <div class="value">${tglBooking}</div>
-                            </div>
-                        </div>
-
-                        ${(b.driver_name || b.unit_number) ? `
-                            <div class="driver-strip">
-                                ${b.unit_number ? `<span><i class="fas fa-car"></i> <strong>No. Unit / Plat:</strong> ${b.unit_number}</span>` : ''}
-                                ${b.driver_name ? `<span><i class="fas fa-user-tie"></i> <strong>Driver:</strong> ${b.driver_name} ${b.driver_phone ? `(${b.driver_phone})` : ''}</span>` : ''}
-                            </div>
-                        ` : ''}
-
-                        ${statusRaw === 'pending' ? `
-                            <div class="card-actions">
-                                <button class="btn-cancel" onclick="batalkanPesanan(${b.booking_id}, '${kodeTrx}', this)">
-                                    <i class="fas fa-times"></i> Batalkan Pesanan
-                                </button>
-                            </div>
-                        ` : ''}
-                    `;
-
-                    bookingList.appendChild(card);
-                });
-
-            } catch (error) {
-                console.error('Error memuat riwayat:', error);
-                bookingList.innerHTML = `
-                    <div class="state-box" style="color: #dc2626;">
-                        <i class="fas fa-exclamation-circle" style="font-size: 32px; margin-bottom: 10px;"></i>
-                        <p>Gagal memuat data pemesanan. Pastikan server backend menyala.</p>
-                    </div>
-                `;
+                bookingCart = [];
+                updateCartBadge();
+                closeCartModal();
+                alert("✅ Semua pesanan di keranjang berhasil dibuat! Silakan unggah bukti pembayaran DP di bawah ini.");
+                loadMyBookings();
+            } catch (err) {
+                alert("❌ Gagal checkout: " + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fas fa-check-circle"></i> Checkout Semua Pesanan (${bookingCart.length} Unit)`;
             }
         }
 
-        async function batalkanPesanan(bookingId, kodeTrx, btnEl) {
-            if (!confirm(`Apakah Anda yakin ingin membatalkan pesanan ${kodeTrx}?`)) {
+        function formatRupiah(num) {
+            return Number(num || 0).toLocaleString('id-ID');
+        }
+
+        function formatDate(d) {
+            if (!d) return '-';
+            return new Date(d).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+
+        function updateDpPreview(bookingId, totalAmount) {
+            const pct = Number(document.getElementById(`dpPct_${bookingId}`).value);
+            const nominal = Math.round((totalAmount * pct) / 100);
+            document.getElementById(`dpNominal_${bookingId}`).innerText = `Rp ${formatRupiah(nominal)}`;
+        }
+
+        async function loadMyBookings() {
+            const container = document.getElementById('myBookingsList');
+            try {
+                const queryParams = new URLSearchParams({
+                    email: user.email || '',
+                    phone: user.phone || ''
+                });
+
+                const res = await fetch(`${API_URL}/bookings/my-bookings?${queryParams.toString()}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const result = await res.json();
+
+                if (!result.success || result.data.length === 0) {
+                    container.innerHTML = `<div class="booking-card" style="text-align:center; padding:40px;">
+                        <p style="color:#666; margin-bottom:15px;">Anda belum memiliki riwayat pemesanan.</p>
+                        <a href="index.html" style="background:#0f4c81; color:white; padding:10px 20px; border-radius:8px; text-decoration:none; font-weight:600;">Pesan Kendaraan Sekarang</a>
+                    </div>`;
+                    return;
+                }
+
+                container.innerHTML = result.data.map(b => {
+                    const total = Number(b.manual_price || b.estimated_total || 0);
+                    const hasDP = Number(b.dp_amount) > 0;
+                    const defaultDp30 = Math.round(total * 0.3);
+                    const badgeClass = `badge-${b.status || 'pending'}`;
+
+                    return `
+                        <div class="booking-card">
+                            <div class="booking-top">
+                                <div>
+                                    <span class="booking-code">${b.booking_code || '#' + b.booking_id}</span>
+                                    <span style="margin-left:10px; font-weight:700; color:#333;">${b.vehicle_name}</span>
+                                </div>
+                                <span class="badge ${badgeClass}">${(b.status || 'pending').toUpperCase()}</span>
+                            </div>
+
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <label>Periode Sewa</label>
+                                    <span>${formatDate(b.start_date)} - ${formatDate(b.end_date)} (${b.rental_days} hari)</span>
+                                </div>
+                                <div class="info-item">
+                                    <label>Layanan Supir</label>
+                                    <span>${b.with_driver ? '🚗 Pakai Supir' : '🔑 Tanpa Supir (Lepas Kunci)'}</span>
+                                </div>
+                                <div class="info-item">
+                                    <label>${b.with_driver ? 'Lokasi Jemput' : 'Pengambilan Kunci'}</label>
+                                    <span>${b.with_driver ? (b.pickup_location || '-') : (b.key_pickup_method || 'Ambil Kunci di Kantor Lians Travel Manado')}</span>
+                                </div>
+                                <div class="info-item">
+                                    <label>Total Estimasi Biaya</label>
+                                    <span style="color:#0f4c81; font-size:16px;">Rp ${formatRupiah(total)}</span>
+                                </div>
+                                ${b.notes ? `<div class="info-item" style="grid-column: 1 / -1;"><label>Keterangan</label><span>${b.notes}</span></div>` : ''}
+                            </div>
+
+                            ${hasDP ? `
+                                <div class="dp-box paid">
+                                    <h4><i class="fas fa-check-circle"></i> DP Sudah Dibayarkan (${b.dp_percentage || '-'}% — Rp ${formatRupiah(b.dp_amount)})</h4>
+                                    <p style="font-size:13.5px; color:#065f46;">Unit kendaraan Anda telah terkunci dan pesanan sudah diteruskan ke Admin Lians Travel.</p>
+                                    ${b.dp_proof_url ? `<p style="margin-top:8px;"><a href="http://localhost:5000${b.dp_proof_url}" target="_blank" style="color:#0f4c81; font-weight:700; text-decoration:underline;"><i class="fas fa-image"></i> Lihat Bukti Pembayaran DP</a></p>` : ''}
+                                </div>
+                            ` : (b.status !== 'cancelled' ? `
+                                <div class="dp-box">
+                                    <h4><i class="fas fa-wallet"></i> Pembayaran DP (Wajib untuk Mengunci Unit)</h4>
+                                    <p style="font-size:13px; color:#334155;">Transfer ke Rekening <strong>BCA 1234567890 a.n. Lians Travel Manado</strong>, lalu pilih persentase DP dan unggah bukti bayar:</p>
+                                    
+                                    <form onsubmit="submitDP(event, ${b.booking_id})" class="dp-form-grid">
+                                        <div>
+                                            <label>Pilih Persentase DP</label>
+                                            <select id="dpPct_${b.booking_id}" onchange="updateDpPreview(${b.booking_id}, ${total})" required>
+                                                <option value="30">DP 30%</option>
+                                                <option value="50">DP 50%</option>
+                                                <option value="75">DP 75%</option>
+                                                <option value="100">100% (Lunas)</option>
+                                            </select>
+                                            <small style="display:block; margin-top:5px; color:#0f4c81; font-weight:700;">
+                                                Nominal Transfer: <span id="dpNominal_${b.booking_id}">Rp ${formatRupiah(defaultDp30)}</span>
+                                            </small>
+                                        </div>
+
+                                        <div>
+                                            <label>Upload Bukti Bayar (JPG/PNG/PDF)</label>
+                                            <input type="file" id="dpFile_${b.booking_id}" accept=".jpg,.jpeg,.png,.webp,.pdf" required>
+                                        </div>
+
+                                        <div>
+                                            <button type="submit" class="btn-upload-dp" id="btnDp_${b.booking_id}">
+                                                <i class="fas fa-upload"></i> Kirim Bukti DP
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            ` : '')}
+
+                            ${b.status === 'pending' && !hasDP ? `
+                                <button class="btn-cancel" onclick="cancelBooking(${b.booking_id})"><i class="fas fa-times"></i> Batalkan Pesanan</button>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+            } catch (err) {
+                console.error(err);
+                container.innerHTML = '<p style="color:#e74c3c; text-align:center;">Gagal memuat data pesanan.</p>';
+            }
+        }
+
+        async function submitDP(event, bookingId) {
+            event.preventDefault();
+            const pct = document.getElementById(`dpPct_${bookingId}`).value;
+            const fileInput = document.getElementById(`dpFile_${bookingId}`);
+            const btn = document.getElementById(`btnDp_${bookingId}`);
+
+            if (!fileInput.files[0]) {
+                alert('Pilih file bukti pembayaran terlebih dahulu!');
                 return;
             }
 
-            const originalHtml = btnEl.innerHTML;
-            btnEl.disabled = true;
-            btnEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Membatalkan...';
+            const formData = new FormData();
+            formData.append('dp_percentage', pct);
+            formData.append('dp_proof', fileInput.files[0]);
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mengunggah...';
 
             try {
-                const response = await fetch(`http://localhost:5000/api/bookings/${bookingId}/status`, {
+                const res = await fetch(`${API_URL}/bookings/${bookingId}/dp`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: formData
+                });
+                const result = await res.json();
+                if (!res.ok) throw new Error(result.message || 'Gagal mengunggah bukti DP');
+
+                alert('✅ ' + result.message);
+                loadMyBookings();
+            } catch (err) {
+                alert('❌ ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-upload"></i> Kirim Bukti DP';
+            }
+        }
+
+        async function cancelBooking(bookingId) {
+            if (!confirm('Yakin ingin membatalkan pesanan ini?')) return;
+            try {
+                const res = await fetch(`${API_URL}/bookings/${bookingId}/status`, {
                     method: 'PUT',
                     headers: {
                         'Content-Type': 'application/json',
-                        'Authorization': 'Bearer ' + localStorage.getItem('token')
+                        'Authorization': `Bearer ${token}`
                     },
                     body: JSON.stringify({ status: 'cancelled' })
                 });
-
-                const result = await response.json();
-                if (!response.ok) {
-                    throw new Error(result.message || 'Gagal membatalkan pesanan');
+                const result = await res.json();
+                if (result.success) {
+                    alert('Pesanan dibatalkan.');
+                    loadMyBookings();
                 }
-
-                alert(`Pesanan ${kodeTrx} berhasil dibatalkan.`);
-                loadMyBookings();
-            } catch (error) {
-                alert('Error: ' + error.message);
-                btnEl.disabled = false;
-                btnEl.innerHTML = originalHtml;
+            } catch (err) {
+                alert('Gagal membatalkan pesanan.');
             }
         }
 
         function logout() {
-            if (confirm("Apakah Anda yakin ingin logout?")) {
-                localStorage.clear();
+            if (confirm('Apakah Anda yakin ingin logout?')) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
                 window.location.href = 'login.html';
             }
         }
 
-        document.addEventListener("DOMContentLoaded", loadMyBookings);
+        updateCartBadge();
+        loadMyBookings();
     </script>
 </body>
 </html>

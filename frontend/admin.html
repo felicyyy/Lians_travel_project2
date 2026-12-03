@@ -30,7 +30,7 @@
                 <div class="top-bar">
                     <div class="page-title">
                         <h1>Statistik & Laporan</h1>
-                        <p>Ringkasan pemesanan rental kendaraan</p>
+                        <p>Ringkasan pemesanan rental kendaraan (Pesanan Sudah DP)</p>
                     </div>
                 </div>
 
@@ -49,7 +49,7 @@
                 </div>
 
                 <div class="stats-grid" id="statsCards">
-                    <div class="stat-card"><h3>Total Booking</h3><div class="stat-number" id="totalBookingStat">0</div></div>
+                    <div class="stat-card"><h3>Total Booking (DP)</h3><div class="stat-number" id="totalBookingStat">0</div></div>
                     <div class="stat-card"><h3>Pending</h3><div class="stat-number" id="pendingStat">0</div></div>
                     <div class="stat-card"><h3>Confirmed</h3><div class="stat-number" id="confirmedStat">0</div></div>
                     <div class="stat-card"><h3>Completed</h3><div class="stat-number" id="completedStat">0</div></div>
@@ -84,7 +84,7 @@
             <!-- SEMUA PEMESANAN -->
             <div id="bookingsPage" style="display: none;">
                 <div class="top-bar">
-                    <div class="page-title"><h1>Semua Pemesanan</h1><p>Kelola pesanan sewa mobil & bus pelanggan</p></div>
+                    <div class="page-title"><h1>Semua Pemesanan</h1><p>Menampilkan pesanan yang sudah melakukan pembayaran DP</p></div>
                     <div class="admin-stats">
                         <div class="stat-card"><div class="stat-number" id="totalBookings">0</div><div>Total</div></div>
                         <div class="stat-card"><div class="stat-number" id="pendingCount">0</div><div>Pending</div></div>
@@ -114,13 +114,13 @@
                                 <th>Nama</th>
                                 <th>Kontak</th>
                                 <th>Kendaraan</th>
-                                <th>Rute</th>
-                                <th>Penjemputan</th>
-                                <th>Tujuan</th>
+                                <th>Layanan Supir</th>
+                                <th>Jemput / Ambil Kunci</th>
+                                <th>Keterangan</th>
                                 <th>Periode Sewa</th>
                                 <th>Durasi</th>
                                 <th>Estimasi Total</th>
-                                <th>Status</th>
+                                <th>Status & DP</th>
                                 <th>Aksi</th>
                             </tr>
                         </thead>
@@ -139,12 +139,6 @@
                     <div class="admin-stats">
                         <div class="stat-card"><div class="stat-number" id="totalRentuner">0</div><div>Total Rentuner</div></div>
                     </div>
-                </div>
-
-                <div style="background: #f0f9ff; border-radius: 16px; padding: 16px 24px; margin-bottom: 20px; border-left: 4px solid #1f6e8c;">
-                    <p style="color: #1f6e8c; font-weight: 600;">
-                        <i class="fas fa-info-circle"></i> 
-                    </p>
                 </div>
 
                 <div class="filter-bar">
@@ -183,6 +177,7 @@
         </div>
     </div>
 
+    <!-- MODAL DETAIL -->
     <div id="detailModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
         <div style="background: white; border-radius: 24px; padding: 32px; max-width: 550px; width: 90%; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
@@ -236,6 +231,7 @@
                 <!-- DP -->
                 <div style="border-top: 2px solid #e0eef4; padding-top: 16px; margin-bottom: 16px;">
                     <h3 style="color: #1f6e8c; font-size: 1rem; margin-bottom: 12px;"><i class="fas fa-money-bill-wave"></i> Down Payment (DP)</h3>
+                    <div id="detailDpProofBox" style="margin-bottom: 12px;"></div>
                     <div style="margin-bottom: 12px;">
                         <label style="font-weight: 600; display: block; margin-bottom: 6px;">Jumlah DP (Rp)</label>
                         <input type="text" id="detailDpAmount" placeholder="Contoh: 500.000" style="width: 100%; padding: 12px; border: 1.5px solid #e0eef4; border-radius: 12px;" oninput="formatRupiahInput(this)">
@@ -271,6 +267,7 @@
         </div>
     </div>
 
+    <!-- MODAL RENTUNER -->
     <div id="addRentunerModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
         <div style="background: white; border-radius: 24px; padding: 32px; max-width: 600px; width: 90%; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">

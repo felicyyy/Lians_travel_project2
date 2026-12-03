@@ -1,75 +1,65 @@
-// ============================================================
-// server.js — Lians Travel Project
-// Frontend dipisah ke ../frontend (di root proyek)
-// ============================================================
-
-require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const fs = require('fs');
+require('dotenv').config();
+
+const bookingRoutes = require('./src/routes/bookingRoutes');
+const vehicleRoutes = require('./src/routes/vehicleRoutes');
+const userRoutes = require('./src/routes/userRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// ---------- PATH HELPER ----------
-// Frontend sekarang ada di root proyek: ../frontend
-const FRONTEND_DIR = path.join(__dirname, '..', 'frontend');
+// Pastikan folder uploads/dp tersedia otomatis
+const uploadDir = path.join(__dirname, 'uploads', 'dp');
+if (!fs.existsSync(uploadDir)) {
+    fs.mkdirSync(uploadDir, { recursive: true });
+}
 
-// ---------- MIDDLEWARE ----------
+// Middleware (limit 10mb agar upload bukti DP berjalan mulus tanpa library tambahan)
 app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// ---------- STATIC FRONTEND ----------
-// Semua asset (CSS, JS, gambar) dilayani dari ../frontend
-app.use(express.static(FRONTEND_DIR));
+// Static files (Frontend & Folder Bukti Upload DP)
+app.use(express.static(path.join(__dirname, '../frontend')));
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// ============================================================
-// ROUTES API (TIDAK BERUBAH — sama persis seperti sebelumnya)
-// ============================================================
-app.use('/api/bookings', require('./src/routes/bookingRoutes'));
-app.use('/api/vehicles', require('./src/routes/vehicleRoutes'));
-app.use('/api/users', require('./src/routes/userRoutes'));
+// API Routes
+app.use('/api/bookings', bookingRoutes);
+app.use('/api/vehicles', vehicleRoutes);
+app.use('/api/users', userRoutes);
 
-// Health check (opsional, untuk memastikan server hidup)
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', time: new Date().toISOString() });
-});
-
-// ============================================================
-// HALAMAN (HTML)
-// ============================================================
+// HTML Routes
 app.get('/', (req, res) => {
-  res.sendFile(path.join(FRONTEND_DIR, 'index.html'));
+    res.sendFile(path.join(__dirname, '../frontend/index.html'));
 });
 
 app.get('/admin', (req, res) => {
-  res.sendFile(path.join(FRONTEND_DIR, 'admin.html'));
+    res.sendFile(path.join(__dirname, '../frontend/admin.html'));
 });
 
 app.get('/login', (req, res) => {
-  res.sendFile(path.join(FRONTEND_DIR, 'login.html'));
+    res.sendFile(path.join(__dirname, '../frontend/login.html'));
 });
 
 app.get('/register', (req, res) => {
-  res.sendFile(path.join(FRONTEND_DIR, 'register.html'));
+    res.sendFile(path.join(__dirname, '../frontend/register.html'));
 });
 
-// ============================================================
-// 404 HANDLER
-// ============================================================
+app.get('/my-bookings', (req, res) => {
+    res.sendFile(path.join(__dirname, '../frontend/my-bookings.html'));
+});
+
+// 404 Handler
 app.use((req, res) => {
-  res.status(404).json({ success: false, message: 'Endpoint tidak ditemukan' });
+    res.status(404).json({ success: false, message: 'Endpoint tidak ditemukan' });
 });
 
-// ============================================================
-// START SERVER
-// ============================================================
 app.listen(PORT, () => {
-  console.log(`🚀 Server berjalan di http://localhost:${PORT}`);
-  console.log(`📁 Frontend dilayani dari: ${FRONTEND_DIR}`);
-  console.log(`📱 Customer: http://localhost:${PORT}/`);
-  console.log(`🔐 Login:    http://localhost:${PORT}/login`);
-  console.log(`📝 Register: http://localhost:${PORT}/register`);
-  console.log(`📊 Admin:    http://localhost:${PORT}/admin`);
+    console.log(`🚀 Server running on http://localhost:${PORT}`);
+    console.log(`📱 Customer: http://localhost:${PORT}`);
+    console.log(`👤 Admin: http://localhost:${PORT}/admin`);
+    console.log(`🔐 Login: http://localhost:${PORT}/login`);
 });

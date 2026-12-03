@@ -6,7 +6,6 @@
     <title>Lians Travel - Sewa Kendaraan Manado</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        /* CSS GLOBAL */
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { background-color: #f0f4f8; color: #333; }
 
@@ -14,21 +13,34 @@
         nav { background: #ffffff; padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; }
         .nav-brand h1 { color: #0f4c81; font-size: 24px; font-weight: 800; letter-spacing: 1px; }
         .nav-brand p { color: #666; font-size: 12px; margin-top: 3px; }
-        .nav-links { display: flex; gap: 30px; align-items: center; }
+        .nav-links { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
         .nav-links a { text-decoration: none; color: #555; font-weight: 600; font-size: 15px; transition: 0.3s; }
         .nav-links a:hover, .nav-links a.active { color: #0f4c81; border-bottom: 2px solid #0f4c81; padding-bottom: 5px; }
         .nav-auth { display: flex; align-items: center; gap: 15px; }
         .btn-logout { background: #e74c3c; color: white !important; padding: 6px 12px; border-radius: 5px; text-decoration: none; font-size: 14px; border: none; cursor: pointer; }
 
+        /* CART BUTTON */
+        .btn-cart-nav { background: #e6f3fb; color: #0f4c81; border: 1.5px solid #0f4c81; padding: 8px 16px; border-radius: 25px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: 0.2s; }
+        .btn-cart-nav:hover { background: #0f4c81; color: white; }
+        .cart-badge { background: #e74c3c; color: white; font-size: 12px; padding: 2px 7px; border-radius: 50%; font-weight: 800; }
+
         /* HERO SECTION */
-        .hero { background: linear-gradient(135deg, #d4eaf7 0%, #e6f3fb 100%); padding: 50px 5%; border-bottom-left-radius: 40px; border-bottom-right-radius: 40px; display: flex; justify-content: space-between; align-items: center; position: relative; overflow: hidden; }
-        .hero-text h1 { font-size: 42px; color: #1a2b3c; margin-bottom: 15px; line-height: 1.2; }
-        .hero-text p { font-size: 16px; color: #444; margin-bottom: 25px; max-width: 500px; }
+        .hero { background: linear-gradient(135deg, #d4eaf7 0%, #e6f3fb 100%); padding: 50px 5% 70px; border-bottom-left-radius: 40px; border-bottom-right-radius: 40px; display: flex; justify-content: space-between; align-items: center; gap: 30px; position: relative; overflow: hidden; }
+        .hero-text { flex: 1.4; }
+        .hero-text h1 { font-size: 40px; color: #1a2b3c; margin-bottom: 12px; line-height: 1.2; }
+        .hero-text p { font-size: 16px; color: #444; margin-bottom: 20px; max-width: 560px; }
         .btn-hero { background: #0f4c81; color: white; padding: 12px 25px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 16px; display: inline-block; }
-        .hero-icon { font-size: 150px; color: #0f4c81; opacity: 0.8; margin-right: 5%; }
+
+        /* SYARAT & KETENTUAN BOX */
+        .terms-hero-box { background: rgba(255, 255, 255, 0.94); border-left: 5px solid #0f4c81; border-radius: 14px; padding: 16px 20px; margin-bottom: 22px; max-width: 630px; box-shadow: 0 4px 15px rgba(15, 76, 129, 0.08); }
+        .terms-hero-box h4 { color: #0f4c81; font-size: 15px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        .terms-hero-box ul { padding-left: 20px; color: #2c3e50; font-size: 13.5px; line-height: 1.65; }
+        .terms-hero-box li strong { color: #0f4c81; }
+
+        .hero-icon { font-size: 145px; color: #0f4c81; opacity: 0.8; margin-right: 3%; }
 
         /* MAIN CONTAINER */
-        .main-container { background: white; max-width: 1100px; margin: -30px auto 40px; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); position: relative; z-index: 10; }
+        .main-container { background: white; max-width: 1100px; margin: -35px auto 40px; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); position: relative; z-index: 10; }
         .section-title { font-size: 24px; color: #1a2b3c; margin-bottom: 25px; display: flex; align-items: center; gap: 10px; border-left: 5px solid #0f4c81; padding-left: 15px; }
 
         /* VEHICLE CARDS */
@@ -49,26 +61,41 @@
         .form-control:focus { border-color: #0f4c81; box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.1); }
         .form-control[readonly] { background-color: #f4f6f8; cursor: not-allowed; color: #555; }
 
-        /* INFO RUTE BOX */
-        .info-rute { background: #fff9e6; border: 1px solid #ffeeba; border-radius: 12px; padding: 20px; margin: 25px 0; }
-        .info-rute p { color: #856404; font-size: 14px; margin-bottom: 15px; }
-        .radio-group { display: flex; gap: 20px; }
-        .radio-label { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; font-weight: 600; }
+        /* PILIHAN SUPIR / LEPAS KUNCI */
+        .driver-box { background: #f0f7ff; border: 1.5px solid #bae0ff; border-radius: 14px; padding: 20px; margin: 20px 0; }
+        .driver-box-title { font-weight: 700; color: #0f4c81; font-size: 15px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .radio-group { display: flex; gap: 16px; flex-wrap: wrap; }
+        .radio-card { flex: 1; min-width: 220px; background: white; border: 2px solid #d9e6f2; border-radius: 12px; padding: 14px 16px; cursor: pointer; display: flex; align-items: flex-start; gap: 10px; transition: 0.2s; }
+        .radio-card:has(input:checked) { border-color: #0f4c81; background: #e8f3fc; }
+        .radio-card input { margin-top: 3px; accent-color: #0f4c81; width: 18px; height: 18px; }
+        .radio-card strong { display: block; color: #1a2b3c; font-size: 14px; }
+        .radio-card small { color: #555; font-size: 12.5px; }
 
-        /* TEXTAREA & BUTTON */
-        .full-width { grid-column: 1 / -1; }
-        textarea.form-control { resize: vertical; min-height: 80px; }
-        .btn-submit { background: #0f4c81; color: white; padding: 15px; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 20px; transition: 0.3s; }
+        .driver-subfields { margin-top: 16px; padding-top: 16px; border-top: 1px dashed #91caff; }
+        .office-pickup-info { background: #fffbe6; border: 1px solid #ffe58f; border-radius: 10px; padding: 14px 16px; color: #614700; font-size: 13.5px; }
+
+        /* BUTTONS */
+        .action-row { display: flex; gap: 15px; margin-top: 20px; flex-wrap: wrap; }
+        .btn-add-cart { flex: 1; background: #10b981; color: white; padding: 15px; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-add-cart:hover { background: #059669; }
+        .btn-submit { flex: 1; background: #0f4c81; color: white; padding: 15px; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s; }
         .btn-submit:hover { background: #0a3459; }
-        .footer-text { text-align: center; font-size: 12px; color: #888; margin-top: 15px; }
+        .footer-text { text-align: center; font-size: 12.5px; color: #666; margin-top: 15px; }
 
-        /* FOOTER */
+        /* MODAL KERANJANG */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 1000; justify-content: center; align-items: center; padding: 20px; }
+        .modal-box { background: white; border-radius: 20px; max-width: 680px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,0.25); }
+        .cart-item { border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #f8fafc; }
+        .cart-item-info h4 { color: #0f4c81; margin-bottom: 4px; }
+        .cart-item-info p { font-size: 13px; color: #555; margin: 2px 0; }
+        .btn-remove-cart { background: #fee2e2; color: #b91c1c; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+
         footer { background: #0b2239; color: white; text-align: center; padding: 20px; font-size: 14px; }
 
         @media (max-width: 768px) {
             .form-grid { grid-template-columns: 1fr; }
-            .hero { flex-direction: column; text-align: center; }
-            .hero-icon { margin-top: 30px; font-size: 100px; }
+            .hero { flex-direction: column; text-align: left; }
+            .hero-icon { display: none; }
         }
     </style>
 </head>
@@ -83,6 +110,9 @@
         <div class="nav-links">
             <a href="#" class="active">Beranda</a>
             <a href="my-bookings.html">My Bookings</a>
+            <button type="button" class="btn-cart-nav" onclick="openCartModal()">
+                <i class="fas fa-shopping-cart"></i> Keranjang <span class="cart-badge" id="cartCount">0</span>
+            </button>
             <div class="nav-auth" id="navAuthArea"></div>
         </div>
     </nav>
@@ -91,7 +121,18 @@
     <div class="hero">
         <div class="hero-text">
             <h1>Sewa Kendaraan di Manado<br>Bersama Lians Travel</h1>
-            <p>Kami menyediakan berbagai jenis kendaraan untuk perjalanan Anda di Manado dan sekitarnya.</p>
+            <p>Kami menyediakan berbagai jenis kendaraan untuk perjalanan wisata, keluarga, maupun bisnis Anda di Manado dan sekitarnya.</p>
+
+            <!-- INFORMASI SYARAT & KETENTUAN BOOKING -->
+            <div class="terms-hero-box">
+                <h4><i class="fas fa-clipboard-check"></i> Informasi & Ketentuan Booking:</h4>
+                <ul>
+                    <li>Penyewa wajib menyiapkan <strong>KTP Asli / Paspor</strong> yang masih berlaku.</li>
+                    <li>Untuk layanan <strong>Tanpa Supir (Lepas Kunci)</strong>, wajib menunjukkan <strong>SIM A aktif</strong> & mengambil kunci di kantor Lians Travel.</li>
+                    <li>Unit kendaraan baru akan <strong>dikunci / diproses</strong> setelah Anda melakukan pembayaran <strong>DP (Uang Muka)</strong> dan mengunggah bukti transfer di halaman <em>My Bookings</em>.</li>
+                </ul>
+            </div>
+
             <a href="#form-sewa" class="btn-hero"><i class="fas fa-calendar-check"></i> Booking Sekarang</a>
         </div>
         <div class="hero-icon">
@@ -103,7 +144,7 @@
     <div class="main-container" id="form-sewa">
         <h2 class="section-title"><i class="fas fa-car"></i> Form Sewa Kendaraan</h2>
 
-        <!-- KENDARAAN CARDS (Otomatis diambil dari Database) -->
+        <!-- KENDARAAN CARDS -->
         <div class="vehicle-grid" id="vehicleGrid">
             <p style="color:#666; grid-column: 1/-1; text-align:center;">Memuat daftar kendaraan...</p>
         </div>
@@ -139,60 +180,113 @@
                     <input type="date" id="inputTanggal" class="form-control" required>
                 </div>
                 <div class="form-group">
-                    <label>Durasi Sewa (hari)</label>
-                    <input type="number" id="inputDurasi" class="form-control" value="1" min="1">
+                    <label>Durasi Sewa (hari) <span>*</span></label>
+                    <input type="number" id="inputDurasi" class="form-control" value="1" min="1" required>
                 </div>
             </div>
 
-            <!-- BARIS 3 -->
-            <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
-                <div class="form-group">
-                    <label>Lokasi Penjemputan</label>
-                    <input type="text" id="inputPenjemputan" class="form-control" placeholder="ex: Bandara Sam Ratulangi">
-                </div>
-                <div class="form-group">
-                    <label>Tujuan / Rute</label>
-                    <input type="text" id="inputTujuan" class="form-control" placeholder="ex: Bunaken, Tangkoko">
-                </div>
-            </div>
-
-            <!-- INFO RUTE -->
-            <div class="info-rute">
-                <p><i class="fas fa-info-circle"></i> <strong>Informasi Rute</strong><br>
-                📍 Rute di dalam Kota Manado — Harga sudah termasuk.<br>
-                🚗 Rute di luar Kota Manado — Akan dikenakan additional charge.</p>
-                
+            <!-- PILIHAN PAKAI SUPIR ATAU TIDAK -->
+            <div class="driver-box">
+                <div class="driver-box-title"><i class="fas fa-user-tie"></i> Pilihan Layanan Supir</div>
                 <div class="radio-group">
-                    <label class="radio-label">
-                        <input type="radio" name="rute" value="Dalam Kota" checked> Dalam Kota Manado
+                    <label class="radio-card">
+                        <input type="radio" name="driverOption" value="with_driver" checked onchange="toggleDriverOption()">
+                        <div>
+                            <strong>Pakai Supir Lians Travel</strong>
+                            <small>Driver siap menjemput di lokasi pilihan Anda</small>
+                        </div>
                     </label>
-                    <label class="radio-label">
-                        <input type="radio" name="rute" value="Luar Kota"> Luar Kota Manado (+ Additional Charge)
+                    <label class="radio-card">
+                        <input type="radio" name="driverOption" value="self_drive" onchange="toggleDriverOption()">
+                        <div>
+                            <strong>Tidak Pakai Supir (Lepas Kunci)</strong>
+                            <small>Ambil kunci kendaraan langsung di kantor Lians Travel</small>
+                        </div>
                     </label>
+                </div>
+
+                <!-- OPSI 1: PAKAI SUPIR -> LOKASI PENJEMPUTAN -->
+                <div id="withDriverSection" class="driver-subfields">
+                    <div class="form-group">
+                        <label>Lokasi Penjemputan <span>*</span></label>
+                        <input type="text" id="inputPenjemputan" class="form-control" placeholder="Contoh: Bandara Sam Ratulangi / Hotel Four Points Manado">
+                    </div>
+                </div>
+
+                <!-- OPSI 2: TIDAK PAKAI SUPIR -> AMBIL KUNCI DI KANTOR LIANS TRAVEL -->
+                <div id="selfDriveSection" class="driver-subfields" style="display: none;">
+                    <div class="form-group" style="margin-bottom: 12px;">
+                        <label>Lokasi Pengambilan Kunci <span>*</span></label>
+                        <select id="inputKeyPickup" class="form-control">
+                            <option value="Ambil Kunci di Kantor Lians Travel Manado">Ambil Kunci di Kantor Lians Travel Manado</option>
+                        </select>
+                    </div>
+                    <div class="office-pickup-info">
+                        <i class="fas fa-building"></i> <strong>Kantor Lians Travel Manado:</strong> Silakan datang langsung ke kantor kami pada jam operasional untuk serah terima kunci & pengecekan unit (wajib membawa <strong>KTP Asli & SIM A</strong>).
+                    </div>
                 </div>
             </div>
 
-            <!-- CATATAN -->
-            <div class="form-group full-width" style="margin-top: 20px;">
-                <label>Catatan / Permintaan Khusus</label>
-                <textarea id="inputCatatan" class="form-control" placeholder="Contoh: butuh driver yang bisa bahasa Inggris"></textarea>
+            <!-- KETERANGAN (PENGGANTI TUJUAN RUTE) -->
+            <div class="form-group" style="margin-top: 15px;">
+                <label>Keterangan / Permintaan Khusus</label>
+                <textarea id="inputKeterangan" class="form-control" rows="3" placeholder="Tuliskan keterangan penggunaan, jam penjemputan/pengambilan unit, atau permintaan khusus lainnya..."></textarea>
             </div>
 
-            <!-- TOMBOL SUBMIT -->
-            <button type="submit" class="btn-submit" id="btnPesan"><i class="fas fa-paper-plane"></i> Pesan Sekarang</button>
-            <div class="footer-text"><i class="fas fa-lock"></i> Data aman, tim Lians Travel akan konfirmasi dalam 1x24 jam</div>
+            <!-- TOMBOL KERANJANG & SUBMIT -->
+            <div class="action-row">
+                <button type="button" class="btn-add-cart" onclick="addToCart()">
+                    <i class="fas fa-cart-plus"></i> + Tambah ke Keranjang (Booking &gt; 1)
+                </button>
+                <button type="submit" class="btn-submit" id="btnPesan">
+                    <i class="fas fa-paper-plane"></i> Pesan Sekarang
+                </button>
+            </div>
+            <div class="footer-text"><i class="fas fa-lock"></i> Setelah pesanan dibuat, silakan unggah bukti pembayaran DP di menu <strong>My Bookings</strong> agar unit langsung dikunci.</div>
         </form>
     </div>
 
-    <!-- FOOTER -->
+    <!-- MODAL KERANJANG BOOKING -->
+    <div class="modal-overlay" id="cartModal">
+        <div class="modal-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; border-bottom: 1px solid #eee; padding-bottom: 12px;">
+                <h2 style="color: #0f4c81; font-size: 20px;"><i class="fas fa-shopping-cart"></i> Keranjang Pemesanan Anda</h2>
+                <button onclick="closeCartModal()" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #666;">&times;</button>
+            </div>
+
+            <div id="cartItemsContainer"></div>
+
+            <div id="cartFooter" style="margin-top: 20px; border-top: 2px solid #f0f4f8; padding-top: 16px; display: none;">
+                <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: 800; color: #0f4c81; margin-bottom: 16px;">
+                    <span>Total Estimasi Sewa:</span>
+                    <span id="cartTotalAmount">Rp 0</span>
+                </div>
+                <button type="button" class="btn-submit" id="btnCheckoutCart" onclick="checkoutCart()">
+                    <i class="fas fa-check-circle"></i> Checkout Semua Pesanan (<span id="cartCheckoutCount">0</span> Unit)
+                </button>
+            </div>
+        </div>
+    </div>
+
     <footer>
         <p><i class="fas fa-phone"></i> +62 812-3456-7890 | info@lianstravel.co.id</p>
         <p style="margin-top: 5px;">&copy; 2026 Lians Travel</p>
     </footer>
 
-    <!-- JAVASCRIPT -->
     <script>
         let vehiclesList = [];
+        let bookingCart = JSON.parse(localStorage.getItem('lians_booking_cart') || '[]');
+
+        function updateCartBadge() {
+            document.getElementById('cartCount').innerText = bookingCart.length;
+            localStorage.setItem('lians_booking_cart', JSON.stringify(bookingCart));
+        }
+
+        function toggleDriverOption() {
+            const option = document.querySelector('input[name="driverOption"]:checked').value;
+            document.getElementById('withDriverSection').style.display = option === 'with_driver' ? 'block' : 'none';
+            document.getElementById('selfDriveSection').style.display = option === 'self_drive' ? 'block' : 'none';
+        }
 
         async function loadVehicles() {
             const vehicleGrid = document.getElementById('vehicleGrid');
@@ -216,7 +310,7 @@
                     const id = v.vehicle_id || v.id;
                     const nama = v.vehicle_name || v.name;
                     const harga = Number(v.price_per_day || 0).toLocaleString('id-ID');
-                    const kapasitas = v.capacity || v.seats || '-';
+                    const kapasitas = v.seat_capacity || v.capacity || v.seats || '-';
                     const icon = (nama.toLowerCase().includes('bus') || nama.toLowerCase().includes('hiace') || nama.toLowerCase().includes('elf'))
                         ? 'fa-bus' : 'fa-car';
 
@@ -245,8 +339,142 @@
             }
         }
 
+        function buildBookingPayload() {
+            const userString = localStorage.getItem('user');
+            if (!userString) {
+                alert("Silakan login terlebih dahulu untuk melakukan pemesanan!");
+                window.location.href = 'login.html';
+                return null;
+            }
+
+            const vehicleId = Number(document.getElementById('inputKendaraan').value);
+            const startDate = document.getElementById('inputTanggal').value;
+            const rentalDays = Number(document.getElementById('inputDurasi').value);
+            const driverOpt = document.querySelector('input[name="driverOption"]:checked').value;
+            const withDriver = driverOpt === 'with_driver';
+            const pickupLoc = document.getElementById('inputPenjemputan').value.trim();
+
+            if (!vehicleId || !startDate || rentalDays < 1) {
+                alert("Harap pilih kendaraan, tanggal mulai sewa, dan durasi sewa!");
+                return null;
+            }
+
+            if (withDriver && !pickupLoc) {
+                alert("Harap isi Lokasi Penjemputan karena Anda memilih layanan pakai supir!");
+                return null;
+            }
+
+            const vehicle = vehiclesList.find(v => (v.vehicle_id || v.id) == vehicleId);
+            const pricePerDay = Number(vehicle?.price_per_day || 0);
+
+            return {
+                fullname: document.getElementById('inputNama').value.trim(),
+                email: document.getElementById('inputEmail').value.trim() || null,
+                phone: document.getElementById('inputKontak').value.trim(),
+                vehicle_id: vehicleId,
+                vehicle_name: vehicle?.vehicle_name || 'Kendaraan',
+                price_per_day: pricePerDay,
+                subtotal: pricePerDay * rentalDays,
+                start_date: startDate,
+                rental_days: rentalDays,
+                with_driver: withDriver,
+                pickup_location: withDriver ? pickupLoc : 'Ambil Kunci di Kantor Lians Travel Manado',
+                key_pickup_method: withDriver ? null : document.getElementById('inputKeyPickup').value,
+                notes: document.getElementById('inputKeterangan').value.trim() || null
+            };
+        }
+
+        function addToCart() {
+            const item = buildBookingPayload();
+            if (!item) return;
+
+            bookingCart.push(item);
+            updateCartBadge();
+            alert(`✅ ${item.vehicle_name} (${item.rental_days} hari) berhasil ditambahkan ke keranjang!`);
+        }
+
+        function openCartModal() {
+            const container = document.getElementById('cartItemsContainer');
+            const footer = document.getElementById('cartFooter');
+
+            if (bookingCart.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#666; padding:30px;">Keranjang booking Anda masih kosong.</p>';
+                footer.style.display = 'none';
+            } else {
+                let total = 0;
+                container.innerHTML = bookingCart.map((item, idx) => {
+                    total += item.subtotal;
+                    return `
+                        <div class="cart-item">
+                            <div class="cart-item-info">
+                                <h4>${idx + 1}. ${item.vehicle_name}</h4>
+                                <p><i class="fas fa-calendar"></i> Mulai: <strong>${item.start_date}</strong> (${item.rental_days} hari)</p>
+                                <p><i class="fas fa-user-tie"></i> ${item.with_driver ? 'Pakai Supir · Jemput: ' + item.pickup_location : 'Tanpa Supir · ' + item.key_pickup_method}</p>
+                                ${item.notes ? `<p><i class="fas fa-sticky-note"></i> Ket: ${item.notes}</p>` : ''}
+                                <p style="color:#0f4c81; font-weight:700;">Estimasi: Rp ${item.subtotal.toLocaleString('id-ID')}</p>
+                            </div>
+                            <button type="button" class="btn-remove-cart" onclick="removeFromCart(${idx})"><i class="fas fa-trash"></i></button>
+                        </div>
+                    `;
+                }).join('');
+
+                document.getElementById('cartTotalAmount').innerText = 'Rp ' + total.toLocaleString('id-ID');
+                document.getElementById('cartCheckoutCount').innerText = bookingCart.length;
+                footer.style.display = 'block';
+            }
+
+            document.getElementById('cartModal').style.display = 'flex';
+        }
+
+        function closeCartModal() {
+            document.getElementById('cartModal').style.display = 'none';
+        }
+
+        function removeFromCart(index) {
+            bookingCart.splice(index, 1);
+            updateCartBadge();
+            openCartModal();
+        }
+
+        async function checkoutCart() {
+            if (bookingCart.length === 0) return;
+            const btn = document.getElementById('btnCheckoutCart');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memproses Pesanan...';
+
+            try {
+                for (const item of bookingCart) {
+                    const res = await fetch('http://localhost:5000/api/bookings', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': 'Bearer ' + localStorage.getItem('token')
+                        },
+                        body: JSON.stringify(item)
+                    });
+                    const result = await res.json();
+                    if (!res.ok) throw new Error(`${item.vehicle_name}: ${result.message}`);
+                }
+
+                bookingCart = [];
+                updateCartBadge();
+                closeCartModal();
+                alert("✅ Semua pesanan di keranjang berhasil dibuat! Silakan unggah bukti pembayaran DP di halaman My Bookings.");
+                window.location.href = 'my-bookings.html';
+            } catch (err) {
+                alert("❌ Gagal checkout: " + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fas fa-check-circle"></i> Checkout Semua Pesanan (${bookingCart.length} Unit)`;
+            }
+        }
+
         document.addEventListener("DOMContentLoaded", function() {
             loadVehicles();
+            updateCartBadge();
+
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('inputTanggal').min = today;
 
             const userString = localStorage.getItem('user');
             const navAuthArea = document.getElementById('navAuthArea');
@@ -256,7 +484,7 @@
                 const namaUser = user.fullname || user.username || 'Pengguna';
 
                 navAuthArea.innerHTML = `
-                    <span style="font-weight: bold; color: #0f4c81; margin-right: 15px;">Halo, ${namaUser}</span>
+                    <span style="font-weight: bold; color: #0f4c81; margin-right: 10px;">Halo, ${namaUser}</span>
                     <button onclick="logout()" class="btn-logout">Logout</button>
                 `;
 
@@ -272,34 +500,13 @@
 
             document.getElementById('bookingForm').addEventListener('submit', async function(e) {
                 e.preventDefault();
+                const payload = buildBookingPayload();
+                if (!payload) return;
 
-                if (!userString) {
-                    alert("Silakan login terlebih dahulu untuk melakukan pemesanan!");
-                    window.location.href = 'login.html';
-                    return;
-                }
-
-                const user = JSON.parse(userString);
                 const btnPesan = document.getElementById('btnPesan');
                 const originalText = btnPesan.innerHTML;
-
                 btnPesan.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memproses...';
                 btnPesan.disabled = true;
-
-                const routeValue = document.querySelector('input[name="rute"]:checked').value;
-
-                const bookingData = {
-                    fullname: document.getElementById('inputNama').value.trim(),
-                    email: document.getElementById('inputEmail').value.trim() || null,
-                    phone: document.getElementById('inputKontak').value.trim(),
-                    vehicle_id: Number(document.getElementById('inputKendaraan').value),
-                    start_date: document.getElementById('inputTanggal').value,
-                    rental_days: Number(document.getElementById('inputDurasi').value),
-                    pickup_location: document.getElementById('inputPenjemputan').value.trim() || '-',
-                    destination: document.getElementById('inputTujuan').value.trim() || '-',
-                    is_outside_city: routeValue === 'Luar Kota',
-                    notes: document.getElementById('inputCatatan').value.trim() || null
-                };
 
                 try {
                     const response = await fetch('http://localhost:5000/api/bookings', {
@@ -308,21 +515,14 @@
                             'Content-Type': 'application/json',
                             'Authorization': 'Bearer ' + localStorage.getItem('token')
                         },
-                        body: JSON.stringify(bookingData)
+                        body: JSON.stringify(payload)
                     });
 
                     const result = await response.json();
+                    if (!response.ok) throw new Error(result.message || 'Gagal membuat pesanan');
 
-                    if (!response.ok) {
-                        throw new Error(result.message || 'Gagal membuat pesanan');
-                    }
-
-                    alert("Pemesanan berhasil! Tim kami akan menghubungi Anda.");
-                    document.getElementById('bookingForm').reset();
-
-                    document.getElementById('inputNama').value = user.fullname || '';
-                    document.getElementById('inputEmail').value = user.email || '';
-                    document.getElementById('inputKontak').value = user.phone || '';
+                    alert("✅ Pemesanan berhasil! Silakan upload bukti pembayaran DP di halaman My Bookings agar unit dikunci.");
+                    window.location.href = 'my-bookings.html';
                 } catch (error) {
                     alert("Error: " + error.message);
                 } finally {

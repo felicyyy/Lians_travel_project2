@@ -2,7 +2,8 @@ const bookingModel = require('../models/bookingModel');
 
 async function getAllBookings(req, res) {
     try {
-        const data = await bookingModel.getAllBookings();
+        const onlyPaidDP = req.query.paid_only === 'true';
+        const data = await bookingModel.getAllBookings(onlyPaidDP);
         res.json({ success: true, data, total: data.length });
     } catch (error) {
         res.status(500).json({ success: false, message: error.message });
@@ -47,18 +48,74 @@ async function createBooking(req, res) {
             data.estimated_total = Number(vehicle.price_per_day) * Number(data.rental_days);
         }
 
-        const allAvailability = await bookingModel.checkAvailability(data.vehicle_id, data.start_date, data.end_date);
-        const confirmedBookings = allAvailability.filter(b => b.status === 'confirmed' || b.status === 'completed');
-        const stock = vehicle ? vehicle.stock : 5;
+        // Cek ketersediaan unit berdasarkan pesanan yang SUDAH DP
+        const paidBookings = await bookingModel.checkAvailability(data.vehicle_id, data.start_date, data.end_date);
+        const stock = vehicle.stock || 5;
 
-        if (confirmedBookings.length >= stock) {
-            return res.status(409).json({ success: false, message: `Kendaraan sudah penuh (${stock} unit habis)` });
+        if (paidBookings.length >= stock) {
+            return res.status(409).json({
+                success: false,
+                message: `Kendaraan ${vehicle.vehicle_name} pada tanggal tersebut sudah penuh (${stock} unit telah di-DP)`
+            });
         }
 
         const result = await bookingModel.createBooking(data);
-        res.status(201).json({ success: true, message: 'Booking berhasil', data: result });
+        res.status(201).json({ success: true, message: 'Booking berhasil dibuat', data: result });
     } catch (error) {
         console.error('Error creating booking:', error);
+        res.status(500).json({ success: false, message: error.message });
+    }
+}
+
+async function uploadDPProof(req, res) {
+    try {
+        const { id } = req.params;
+        const { dp_percentage } = req.body;
+
+        const booking = await bookingModel.getBookingById(id);
+        if (!booking) {
+            return res.status(404).json({ success: false, message: 'Pesanan tidak ditemukan' });
+        }
+
+        if (!req.file) {
+            return res.status(400).json({ success: false, message: 'Harap unggah file bukti pembayaran DP' });
+        }
+
+        const pct = Number(dp_percentage);
+        if (!pct || pct < 10 || pct > 100) {
+            return res.status(400).json({ success: false, message: 'Persentase DP tidak valid (10% - 100%)' });
+        }
+
+        // Validasi ulang stok kendaraan sebelum mengunci unit dengan DP
+        const vehicle = await bookingModel.getVehicleById(booking.vehicle_id);
+        const paidBookings = await bookingModel.checkAvailability(booking.vehicle_id, booking.start_date, booking.end_date);
+        const stock = vehicle?.stock || 5;
+
+        const otherPaidBookings = paidBookings.filter(b => b.booking_id != id);
+        if (otherPaidBookings.length >= stock) {
+            return res.status(409).json({
+                success: false,
+                message: `Maaf, stok ${booking.vehicle_name} pada tanggal tersebut sudah penuh karena pelanggan lain sudah membayar DP lebih dulu.`
+            });
+        }
+
+        const totalHarga = Number(booking.manual_price || booking.estimated_total || 0);
+        const dpAmount = Math.round((totalHarga * pct) / 100);
+        const dpProofUrl = `/uploads/dp/${req.file.filename}`;
+
+        const updated = await bookingModel.submitBookingDP(id, {
+            dp_percentage: pct,
+            dp_amount: dpAmount,
+            dp_proof_url: dpProofUrl
+        });
+
+        res.json({
+            success: true,
+            message: 'Bukti DP berhasil dikirim! Unit Anda telah terkunci dan pesanan diteruskan ke Admin.',
+            data: updated
+        });
+    } catch (error) {
+        console.error('Error uploading DP proof:', error);
         res.status(500).json({ success: false, message: error.message });
     }
 }
@@ -82,8 +139,7 @@ async function updateBookingStatus(req, res) {
 async function updateBookingDetail(req, res) {
     try {
         const { id } = req.params;
-        const { unit_number, driver_name, driver_phone } = req.body;
-        const data = await bookingModel.updateBookingDetail(id, { unit_number, driver_name, driver_phone });
+        const data = await bookingModel.updateBookingDetail(id, req.body);
         if (!data) return res.status(404).json({ success: false, message: 'Booking tidak ditemukan' });
         res.json({ success: true, message: 'Data berhasil diperbarui', data });
     } catch (error) {
@@ -156,6 +212,7 @@ module.exports = {
     getAllBookings,
     getBookingById,
     createBooking,
+    uploadDPProof,
     updateBookingStatus,
     updateBookingDetail,
     deleteBooking,
