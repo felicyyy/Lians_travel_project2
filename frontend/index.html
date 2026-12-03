@@ -47,7 +47,7 @@
         .form-group label span { color: #e74c3c; }
         .form-control { padding: 12px 15px; border: 1px solid #ccd1d9; border-radius: 10px; font-size: 14px; outline: none; transition: 0.3s; background-color: #fff; }
         .form-control:focus { border-color: #0f4c81; box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.1); }
-        .form-control[readonly] { background-color: #f4f6f8; cursor: not-allowed; }
+        .form-control[readonly] { background-color: #f4f6f8; cursor: not-allowed; color: #555; }
 
         /* INFO RUTE BOX */
         .info-rute { background: #fff9e6; border: 1px solid #ffeeba; border-radius: 12px; padding: 20px; margin: 25px 0; }
@@ -60,7 +60,6 @@
         textarea.form-control { resize: vertical; min-height: 80px; }
         .btn-submit { background: #0f4c81; color: white; padding: 15px; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 20px; transition: 0.3s; }
         .btn-submit:hover { background: #0a3459; }
-        .btn-submit:disabled { background: #6c8ca3; cursor: not-allowed; }
         .footer-text { text-align: center; font-size: 12px; color: #888; margin-top: 15px; }
 
         /* FOOTER */
@@ -95,22 +94,21 @@
             <p>Kami menyediakan berbagai jenis kendaraan untuk perjalanan Anda di Manado dan sekitarnya.</p>
             <a href="#form-sewa" class="btn-hero"><i class="fas fa-calendar-check"></i> Booking Sekarang</a>
         </div>
-        <div class="hero-icon"><i class="fas fa-bus"></i></div>
+        <div class="hero-icon">
+            <i class="fas fa-bus"></i>
+        </div>
     </div>
 
     <!-- MAIN FORM CONTAINER -->
     <div class="main-container" id="form-sewa">
         <h2 class="section-title"><i class="fas fa-car"></i> Form Sewa Kendaraan</h2>
 
-        <div class="vehicle-grid">
-            <div class="vehicle-card"><i class="fas fa-car"></i><h3>Toyota Alphard</h3><div class="price">Rp 800.000 / hari</div><div class="seats"><i class="fas fa-users"></i> 7 seat</div></div>
-            <div class="vehicle-card"><i class="fas fa-car"></i><h3>Toyota Innova Zenix</h3><div class="price">Rp 500.000 / hari</div><div class="seats"><i class="fas fa-users"></i> 7 seat</div></div>
-            <div class="vehicle-card"><i class="fas fa-bus"></i><h3>Hiace Commuter</h3><div class="price">Rp 900.000 / hari</div><div class="seats"><i class="fas fa-users"></i> 15 seat</div></div>
-            <div class="vehicle-card"><i class="fas fa-bus"></i><h3>Mini Bus Elf</h3><div class="price">Rp 1.200.000 / hari</div><div class="seats"><i class="fas fa-users"></i> 19 seat</div></div>
-            <div class="vehicle-card"><i class="fas fa-bus"></i><h3>Bus Besar</h3><div class="price">Rp 2.500.000 / hari</div><div class="seats"><i class="fas fa-users"></i> 40 seat</div></div>
-            <div class="vehicle-card"><i class="fas fa-car"></i><h3>Innova Reguler</h3><div class="price">Rp 400.000 / hari</div><div class="seats"><i class="fas fa-users"></i> 7 seat</div></div>
+        <!-- KENDARAAN CARDS (Otomatis diambil dari Database) -->
+        <div class="vehicle-grid" id="vehicleGrid">
+            <p style="color:#666; grid-column: 1/-1; text-align:center;">Memuat daftar kendaraan...</p>
         </div>
 
+        <!-- FORM PEMESANAN -->
         <form id="bookingForm">
             <!-- BARIS 1 -->
             <div class="form-grid">
@@ -133,13 +131,7 @@
                 <div class="form-group">
                     <label><i class="fas fa-car"></i> Pilih Kendaraan <span>*</span></label>
                     <select id="inputKendaraan" class="form-control" required>
-                        <option value="">-- Pilih Kendaraan --</option>
-                        <option value="Alphard">Toyota Alphard</option>
-                        <option value="Innova Zenix">Toyota Innova Zenix</option>
-                        <option value="Hiace">Hiace Commuter</option>
-                        <option value="Elf">Mini Bus Elf</option>
-                        <option value="Bus Besar">Bus Besar</option>
-                        <option value="Innova Reguler">Innova Reguler</option>
+                        <option value="">-- Memuat Kendaraan --</option>
                     </select>
                 </div>
                 <div class="form-group">
@@ -169,9 +161,14 @@
                 <p><i class="fas fa-info-circle"></i> <strong>Informasi Rute</strong><br>
                 📍 Rute di dalam Kota Manado — Harga sudah termasuk.<br>
                 🚗 Rute di luar Kota Manado — Akan dikenakan additional charge.</p>
+                
                 <div class="radio-group">
-                    <label class="radio-label"><input type="radio" name="rute" value="Dalam Kota" checked> Dalam Kota Manado</label>
-                    <label class="radio-label"><input type="radio" name="rute" value="Luar Kota"> Luar Kota Manado (+ Additional Charge)</label>
+                    <label class="radio-label">
+                        <input type="radio" name="rute" value="Dalam Kota" checked> Dalam Kota Manado
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="rute" value="Luar Kota"> Luar Kota Manado (+ Additional Charge)
+                    </label>
                 </div>
             </div>
 
@@ -193,36 +190,89 @@
         <p style="margin-top: 5px;">&copy; 2026 Lians Travel</p>
     </footer>
 
-    <!-- JAVASCRIPT LOGIC -->
+    <!-- JAVASCRIPT -->
     <script>
+        let vehiclesList = [];
+
+        async function loadVehicles() {
+            const vehicleGrid = document.getElementById('vehicleGrid');
+            const selectKendaraan = document.getElementById('inputKendaraan');
+
+            try {
+                const res = await fetch('http://localhost:5000/api/vehicles');
+                const json = await res.json();
+                vehiclesList = Array.isArray(json) ? json : (json.data || []);
+
+                if (vehiclesList.length === 0) {
+                    vehicleGrid.innerHTML = '<p style="color:#666; grid-column: 1/-1; text-align:center;">Belum ada data kendaraan di database.</p>';
+                    selectKendaraan.innerHTML = '<option value="">-- Tidak ada kendaraan --</option>';
+                    return;
+                }
+
+                vehicleGrid.innerHTML = '';
+                selectKendaraan.innerHTML = '<option value="">-- Pilih Kendaraan --</option>';
+
+                vehiclesList.forEach(v => {
+                    const id = v.vehicle_id || v.id;
+                    const nama = v.vehicle_name || v.name;
+                    const harga = Number(v.price_per_day || 0).toLocaleString('id-ID');
+                    const kapasitas = v.capacity || v.seats || '-';
+                    const icon = (nama.toLowerCase().includes('bus') || nama.toLowerCase().includes('hiace') || nama.toLowerCase().includes('elf'))
+                        ? 'fa-bus' : 'fa-car';
+
+                    const card = document.createElement('div');
+                    card.className = 'vehicle-card';
+                    card.innerHTML = `
+                        <i class="fas ${icon}"></i>
+                        <h3>${nama}</h3>
+                        <div class="price">Rp ${harga} / hari</div>
+                        <div class="seats"><i class="fas fa-users"></i> ${kapasitas} seat</div>
+                    `;
+                    card.onclick = () => {
+                        selectKendaraan.value = id;
+                        document.getElementById('bookingForm').scrollIntoView({ behavior: 'smooth' });
+                    };
+                    vehicleGrid.appendChild(card);
+
+                    const opt = document.createElement('option');
+                    opt.value = id;
+                    opt.textContent = `${nama} (Rp ${harga}/hari)`;
+                    selectKendaraan.appendChild(opt);
+                });
+            } catch (err) {
+                console.error('Gagal memuat kendaraan:', err);
+                vehicleGrid.innerHTML = '<p style="color:#e74c3c; grid-column: 1/-1; text-align:center;">Gagal memuat daftar kendaraan dari server.</p>';
+            }
+        }
+
         document.addEventListener("DOMContentLoaded", function() {
+            loadVehicles();
+
             const userString = localStorage.getItem('user');
             const navAuthArea = document.getElementById('navAuthArea');
 
-            // 1. CEK LOGIN & AUTO-FILL
             if (userString) {
                 const user = JSON.parse(userString);
                 const namaUser = user.fullname || user.username || 'Pengguna';
-                
-                // Ubah Navbar
+
                 navAuthArea.innerHTML = `
                     <span style="font-weight: bold; color: #0f4c81; margin-right: 15px;">Halo, ${namaUser}</span>
                     <button onclick="logout()" class="btn-logout">Logout</button>
                 `;
 
-                // Auto-fill Form
                 document.getElementById('inputNama').value = user.fullname || '';
                 document.getElementById('inputEmail').value = user.email || '';
                 document.getElementById('inputKontak').value = user.phone || '';
 
+                document.getElementById('inputNama').readOnly = true;
+                document.getElementById('inputKontak').readOnly = true;
             } else {
                 navAuthArea.innerHTML = `<a href="login.html">Login</a>`;
             }
 
-            // 2. LOGIKA SUBMIT PESANAN
             document.getElementById('bookingForm').addEventListener('submit', async function(e) {
-                e.preventDefault(); 
-                
+                e.preventDefault();
+
                 if (!userString) {
                     alert("Silakan login terlebih dahulu untuk melakukan pemesanan!");
                     window.location.href = 'login.html';
@@ -232,29 +282,29 @@
                 const user = JSON.parse(userString);
                 const btnPesan = document.getElementById('btnPesan');
                 const originalText = btnPesan.innerHTML;
-                
+
                 btnPesan.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memproses...';
                 btnPesan.disabled = true;
 
-                // Kumpulkan Data Form
+                const routeValue = document.querySelector('input[name="rute"]:checked').value;
+
                 const bookingData = {
-                    user_id: user.user_id, 
-                    name: document.getElementById('inputNama').value,
-                    contact: document.getElementById('inputKontak').value,
-                    vehicle: document.getElementById('inputKendaraan').value,
+                    fullname: document.getElementById('inputNama').value.trim(),
+                    email: document.getElementById('inputEmail').value.trim() || null,
+                    phone: document.getElementById('inputKontak').value.trim(),
+                    vehicle_id: Number(document.getElementById('inputKendaraan').value),
                     start_date: document.getElementById('inputTanggal').value,
-                    duration: document.getElementById('inputDurasi').value,
-                    pickup: document.getElementById('inputPenjemputan').value,
-                    destination: document.getElementById('inputTujuan').value,
-                    route_type: document.querySelector('input[name="rute"]:checked').value,
-                    notes: document.getElementById('inputCatatan').value
+                    rental_days: Number(document.getElementById('inputDurasi').value),
+                    pickup_location: document.getElementById('inputPenjemputan').value.trim() || '-',
+                    destination: document.getElementById('inputTujuan').value.trim() || '-',
+                    is_outside_city: routeValue === 'Luar Kota',
+                    notes: document.getElementById('inputCatatan').value.trim() || null
                 };
 
                 try {
-                    // Tembak ke API Backend
                     const response = await fetch('http://localhost:5000/api/bookings', {
                         method: 'POST',
-                        headers: { 
+                        headers: {
                             'Content-Type': 'application/json',
                             'Authorization': 'Bearer ' + localStorage.getItem('token')
                         },
@@ -268,13 +318,11 @@
                     }
 
                     alert("Pemesanan berhasil! Tim kami akan menghubungi Anda.");
-                    document.getElementById('bookingForm').reset(); 
-                    
-                    // Kembalikan auto-fill setelah form di-reset
+                    document.getElementById('bookingForm').reset();
+
                     document.getElementById('inputNama').value = user.fullname || '';
                     document.getElementById('inputEmail').value = user.email || '';
                     document.getElementById('inputKontak').value = user.phone || '';
-
                 } catch (error) {
                     alert("Error: " + error.message);
                 } finally {
@@ -284,9 +332,8 @@
             });
         });
 
-        // Fungsi Logout
         function logout() {
-            if(confirm("Apakah Anda yakin ingin logout?")) {
+            if (confirm("Apakah Anda yakin ingin logout?")) {
                 localStorage.removeItem('token');
                 localStorage.removeItem('user');
                 window.location.href = 'login.html';

@@ -72,9 +72,9 @@
                     throw new Error(result.message || 'Username atau password salah.');
                 }
 
-                // Simpan token dan data user
+                // SIMPAN KE LOCALSTORAGE (Token dan Data User)
                 localStorage.setItem('token', result.data.token);
-                localStorage.setItem('user', JSON.stringify(result.data.user));
+                localStorage.setItem('user', JSON.stringify(result.data.user)); 
 
                 // Redirect berdasarkan role
                 if (result.data.user.role === 'admin') {

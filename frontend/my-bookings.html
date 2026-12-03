@@ -7,123 +7,477 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #f0f4f8; color: #333; }
-        nav { background: #ffffff; padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
-        .nav-brand h1 { color: #0f4c81; font-size: 24px; font-weight: 800; }
-        .nav-links { display: flex; gap: 30px; align-items: center; }
-        .nav-links a { text-decoration: none; color: #555; font-weight: 600; font-size: 15px; }
-        .nav-links a.active { color: #0f4c81; border-bottom: 2px solid #0f4c81; padding-bottom: 5px; }
-        
-        .container { max-width: 1000px; margin: 40px auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
-        h2 { color: #0f4c81; margin-bottom: 20px; border-left: 5px solid #0f4c81; padding-left: 15px; }
-        
-        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; font-size: 14px; }
-        th { background: #f8fbfe; color: #0f4c81; font-weight: bold; }
-        
-        .status { padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
-        .status.pending { background: #fff3cd; color: #856404; }
-        .status.confirmed { background: #d4edda; color: #155724; }
-        .status.completed { background: #cce5ff; color: #004085; }
-        .status.cancelled { background: #f8d7da; color: #721c24; }
-        
-        .btn-logout { background: #e74c3c; color: white; padding: 6px 12px; border-radius: 5px; border: none; cursor: pointer; font-weight: bold; }
+        body { background-color: #f2f6f9; color: #1e293b; }
+
+        /* NAVBAR */
+        nav {
+            background: #ffffff;
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-brand h1 {
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: #103c5c;
+        }
+        .nav-brand h1 span {
+            color: #2b7a9b;
+        }
+        .nav-brand p {
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 2px;
+        }
+        .nav-links {
+            display: flex;
+            gap: 28px;
+            align-items: center;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #475569;
+            font-weight: 600;
+            font-size: 15px;
+            padding-bottom: 4px;
+            transition: 0.2s;
+        }
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: #1d6f8a;
+            border-bottom: 2px solid #1d6f8a;
+        }
+        .nav-auth {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .btn-logout {
+            background: #e74c3c;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* CONTAINER */
+        .container {
+            max-width: 1120px;
+            margin: 34px auto 60px;
+            padding: 0 20px;
+        }
+
+        .booking-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* BOOKING CARD */
+        .booking-card {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 24px 28px;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+            border-left: 5px solid #b45309;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .booking-card:hover {
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+        }
+
+        /* Warna garis kiri sesuai status */
+        .booking-card.border-pending { border-left-color: #b45309; }
+        .booking-card.border-confirmed { border-left-color: #15803d; }
+        .booking-card.border-completed { border-left-color: #1d4ed8; }
+        .booking-card.border-cancelled { border-left-color: #b91c1c; }
+
+        /* HEADER CARD */
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e2e8f0;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .trx-code {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #1d6f8a;
+            letter-spacing: 0.3px;
+        }
+
+        /* STATUS BADGE */
+        .status-badge {
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .status-badge.pending { background: #fef3c7; color: #b45309; }
+        .status-badge.confirmed { background: #dcfce7; color: #15803d; }
+        .status-badge.completed { background: #dbeafe; color: #1d4ed8; }
+        .status-badge.cancelled { background: #fee2e2; color: #b91c1c; }
+
+        /* GRID DETAIL 5 KOLOM */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 22px 18px;
+        }
+        .info-item .label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 5px;
+        }
+        .info-item .value {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: #1e293b;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+        .info-item .sub-value {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #475569;
+            margin-top: 2px;
+            word-break: break-all;
+        }
+
+        /* INFO DRIVER JIKA SUDAH CONFIRMED */
+        .driver-strip {
+            margin-top: 18px;
+            padding: 12px 16px;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 10px;
+            font-size: 13px;
+            color: #166534;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* TOMBOL BATALKAN */
+        .card-actions {
+            margin-top: 20px;
+        }
+        .btn-cancel {
+            background: #fee2e2;
+            color: #dc2626;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: background 0.2s;
+        }
+        .btn-cancel:hover {
+            background: #fecaca;
+        }
+        .btn-cancel:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* STATE KOSONG / LOADING */
+        .state-box {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 50px 20px;
+            text-align: center;
+            color: #64748b;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+        }
+        .state-box a {
+            display: inline-block;
+            margin-top: 14px;
+            background: #1d6f8a;
+            color: #ffffff;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        @media (max-width: 960px) {
+            .card-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+        @media (max-width: 600px) {
+            .card-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+            .booking-card {
+                padding: 20px;
+            }
+        }
     </style>
 </head>
 <body>
 
     <nav>
-        <div class="nav-brand"><h1>LIANS TRAVEL</h1></div>
+        <div class="nav-brand">
+            <h1>LIANS <span>TRAVEL</span></h1>
+            <p><i class="fas fa-map-marker-alt"></i> Manado · Rental Transportasi</p>
+        </div>
         <div class="nav-links">
             <a href="index.html">Beranda</a>
             <a href="my-bookings.html" class="active">My Bookings</a>
-            <div id="navAuthArea"></div>
+            <div class="nav-auth" id="navAuthArea"></div>
         </div>
     </nav>
 
     <div class="container">
-        <h2>Riwayat Pemesanan Saya</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th>Tanggal Pesan</th>
-                    <th>Kendaraan</th>
-                    <th>Tanggal Sewa</th>
-                    <th>Durasi</th>
-                    <th>Total Harga</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody id="bookingTableBody">
-                <tr><td colspan="6" style="text-align: center;">Memuat data...</td></tr>
-            </tbody>
-        </table>
+        <div id="bookingList" class="booking-list">
+            <div class="state-box">
+                <i class="fas fa-spinner fa-spin" style="font-size: 24px; color: #1d6f8a; margin-bottom: 10px;"></i>
+                <p>Memuat riwayat pemesanan Anda...</p>
+            </div>
+        </div>
     </div>
 
     <script>
-        document.addEventListener("DOMContentLoaded", async function() {
+        async function loadMyBookings() {
             const userString = localStorage.getItem('user');
             const token = localStorage.getItem('token');
             const navAuthArea = document.getElementById('navAuthArea');
-            const tableBody = document.getElementById('bookingTableBody');
+            const bookingList = document.getElementById('bookingList');
 
-            if (!userString) {
+            if (!userString || !token) {
                 window.location.href = 'login.html';
                 return;
             }
 
             const user = JSON.parse(userString);
+            const namaUser = user.fullname || user.username || 'Pengguna';
+
             navAuthArea.innerHTML = `
-                <span style="font-weight: bold; color: #0f4c81; margin-right: 15px;">Halo, ${user.fullname}</span>
+                <span style="font-weight: 700; color: #103c5c; font-size: 14px;">Halo, ${namaUser}</span>
                 <button onclick="logout()" class="btn-logout">Logout</button>
             `;
 
             try {
-                // GANTI ENDPOINT INI SESUAI DENGAN ROUTE BACKEND ANDA
-                // Asumsi: GET /api/bookings/my-bookings
-                const response = await fetch('http://localhost:5000/api/bookings/my-bookings', {
+                const params = new URLSearchParams();
+                if (user.phone) params.append('phone', user.phone);
+                if (user.email) params.append('email', user.email);
+
+                const response = await fetch(`http://localhost:5000/api/bookings/my-bookings?${params.toString()}`, {
                     method: 'GET',
                     headers: { 'Authorization': 'Bearer ' + token }
                 });
 
-                if (!response.ok) throw new Error("Gagal mengambil data");
-
-                const result = await response.json();
-                // Sesuaikan dengan struktur response backend (result.data atau result.bookings)
-                const bookings = result.data || result.bookings || result; 
-
-                tableBody.innerHTML = ''; // Kosongkan loading
-
-                if (bookings.length === 0) {
-                    tableBody.innerHTML = '<tr><td colspan="6" style="text-align: center;">Belum ada riwayat pemesanan.</td></tr>';
+                if (response.status === 401) {
+                    localStorage.clear();
+                    window.location.href = 'login.html';
                     return;
                 }
 
-                // Looping data dari database
-                bookings.forEach(b => {
-                    const tr = document.createElement('tr');
-                    const statusClass = b.status ? b.status.toLowerCase() : 'pending';
-                    
-                    tr.innerHTML = `
-                        <td>${new Date(b.created_at).toLocaleDateString('id-ID')}</td>
-                        <td>${b.vehicle}</td>
-                        <td>${new Date(b.start_date).toLocaleDateString('id-ID')}</td>
-                        <td>${b.duration} Hari</td>
-                        <td>Rp ${b.total_price ? b.total_price.toLocaleString('id-ID') : 'Menunggu Konfirmasi'}</td>
-                        <td><span class="status ${statusClass}">${b.status || 'pending'}</span></td>
+                if (!response.ok) throw new Error("Gagal mengambil data");
+
+                const result = await response.json();
+                const bookings = result.data || result.bookings || result;
+
+                if (!Array.isArray(bookings) || bookings.length === 0) {
+                    bookingList.innerHTML = `
+                        <div class="state-box">
+                            <i class="fas fa-calendar-times" style="font-size: 36px; color: #94a3b8; margin-bottom: 12px;"></i>
+                            <p style="font-size: 16px; font-weight: 600; color: #334155;">Belum ada riwayat pemesanan.</p>
+                            <p style="font-size: 13px; margin-top: 4px;">Pesan kendaraan pertama Anda di halaman Beranda.</p>
+                            <a href="index.html">Booking Sekarang</a>
+                        </div>
                     `;
-                    tableBody.appendChild(tr);
+                    return;
+                }
+
+                bookingList.innerHTML = '';
+
+                bookings.forEach(b => {
+                    const statusRaw = (b.status || 'pending').toLowerCase();
+                    const kodeTrx = b.booking_code || `TRX-${b.booking_id}`;
+                    const namaPemesan = b.fullname || user.fullname || '-';
+                    const kontakHp = b.phone || user.phone || '-';
+                    const kontakEmail = b.email || user.email || '';
+
+                    // Format kendaraan + harga per hari (misal: Toyota Innova Zenix - Rp 500k/hari)
+                    const namaKendaraan = b.vehicle_name || b.vehicle || '-';
+                    const hargaHarian = Number(b.vehicle_price_per_day || 0);
+                    const infoHargaHarian = hargaHarian > 0
+                        ? ` - Rp ${Math.round(hargaHarian / 1000).toLocaleString('id-ID')}k/hari`
+                        : '';
+
+                    // Format mulai sewa: YYYY-MM-DD (X hari)
+                    const tglMulai = b.start_date ? String(b.start_date).slice(0, 10) : '-';
+                    const durasi = b.rental_days || b.duration || 1;
+
+                    // Format estimasi total
+                    const totalHarga = Number(b.estimated_total || 0);
+                    const totalFormatted = totalHarga > 0
+                        ? `Rp ${totalHarga.toLocaleString('id-ID')}`
+                        : 'Menunggu Konfirmasi';
+
+                    // Format booking date (contoh: 8/6/2026)
+                    const tglBooking = b.booking_time
+                        ? new Date(b.booking_time).toLocaleDateString('id-ID')
+                        : '-';
+
+                    const penjemputan = b.pickup_location || '-';
+                    const tujuan = b.destination || '-';
+
+                    const card = document.createElement('div');
+                    card.className = `booking-card border-${statusRaw}`;
+
+                    card.innerHTML = `
+                        <div class="card-header">
+                            <div class="trx-code">
+                                <i class="fas fa-receipt"></i>
+                                <span>${kodeTrx}</span>
+                            </div>
+                            <span class="status-badge ${statusRaw}">${statusRaw.toUpperCase()}</span>
+                        </div>
+
+                        <div class="card-grid">
+                            <div class="info-item">
+                                <div class="label">NAMA PEMESAN</div>
+                                <div class="value">${namaPemesan}</div>
+                            </div>
+
+                            <div class="info-item">
+                                <div class="label">KONTAK</div>
+                                <div class="value">${kontakHp}</div>
+                                ${kontakEmail ? `<div class="sub-value">${kontakEmail}</div>` : ''}
+                            </div>
+
+                            <div class="info-item">
+                                <div class="label">KENDARAAN</div>
+                                <div class="value">${namaKendaraan}${infoHargaHarian}</div>
+                            </div>
+
+                            <div class="info-item">
+                                <div class="label">MULAI SEWA</div>
+                                <div class="value">${tglMulai} (${durasi} hari)</div>
+                            </div>
+
+                            <div class="info-item">
+                                <div class="label">ESTIMASI TOTAL</div>
+                                <div class="value">${totalFormatted}</div>
+                            </div>
+
+                            <div class="info-item">
+                                <div class="label">PENJEMPUTAN</div>
+                                <div class="value">${penjemputan}</div>
+                            </div>
+
+                            <div class="info-item">
+                                <div class="label">TUJUAN</div>
+                                <div class="value">${tujuan}</div>
+                            </div>
+
+                            <div class="info-item">
+                                <div class="label">BOOKING DATE</div>
+                                <div class="value">${tglBooking}</div>
+                            </div>
+                        </div>
+
+                        ${(b.driver_name || b.unit_number) ? `
+                            <div class="driver-strip">
+                                ${b.unit_number ? `<span><i class="fas fa-car"></i> <strong>No. Unit / Plat:</strong> ${b.unit_number}</span>` : ''}
+                                ${b.driver_name ? `<span><i class="fas fa-user-tie"></i> <strong>Driver:</strong> ${b.driver_name} ${b.driver_phone ? `(${b.driver_phone})` : ''}</span>` : ''}
+                            </div>
+                        ` : ''}
+
+                        ${statusRaw === 'pending' ? `
+                            <div class="card-actions">
+                                <button class="btn-cancel" onclick="batalkanPesanan(${b.booking_id}, '${kodeTrx}', this)">
+                                    <i class="fas fa-times"></i> Batalkan Pesanan
+                                </button>
+                            </div>
+                        ` : ''}
+                    `;
+
+                    bookingList.appendChild(card);
                 });
 
             } catch (error) {
-                tableBody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: red;">Gagal memuat data. Pastikan server backend menyala.</td></tr>';
+                console.error('Error memuat riwayat:', error);
+                bookingList.innerHTML = `
+                    <div class="state-box" style="color: #dc2626;">
+                        <i class="fas fa-exclamation-circle" style="font-size: 32px; margin-bottom: 10px;"></i>
+                        <p>Gagal memuat data pemesanan. Pastikan server backend menyala.</p>
+                    </div>
+                `;
             }
-        });
+        }
+
+        async function batalkanPesanan(bookingId, kodeTrx, btnEl) {
+            if (!confirm(`Apakah Anda yakin ingin membatalkan pesanan ${kodeTrx}?`)) {
+                return;
+            }
+
+            const originalHtml = btnEl.innerHTML;
+            btnEl.disabled = true;
+            btnEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Membatalkan...';
+
+            try {
+                const response = await fetch(`http://localhost:5000/api/bookings/${bookingId}/status`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + localStorage.getItem('token')
+                    },
+                    body: JSON.stringify({ status: 'cancelled' })
+                });
+
+                const result = await response.json();
+                if (!response.ok) {
+                    throw new Error(result.message || 'Gagal membatalkan pesanan');
+                }
+
+                alert(`Pesanan ${kodeTrx} berhasil dibatalkan.`);
+                loadMyBookings();
+            } catch (error) {
+                alert('Error: ' + error.message);
+                btnEl.disabled = false;
+                btnEl.innerHTML = originalHtml;
+            }
+        }
 
         function logout() {
-            localStorage.clear();
-            window.location.href = 'login.html';
+            if (confirm("Apakah Anda yakin ingin logout?")) {
+                localStorage.clear();
+                window.location.href = 'login.html';
+            }
         }
+
+        document.addEventListener("DOMContentLoaded", loadMyBookings);
     </script>
 </body>
 </html>

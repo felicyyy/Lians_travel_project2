@@ -27,23 +27,24 @@ async function createBooking(req, res) {
             return res.status(400).json({ success: false, message: 'Data tidak lengkap' });
         }
 
+        const vehicle = await bookingModel.getVehicleById(data.vehicle_id);
+        if (!vehicle) {
+            return res.status(404).json({ success: false, message: 'Kendaraan tidak ditemukan' });
+        }
+
         const startDate = new Date(data.start_date);
         const endDate = new Date(startDate);
         endDate.setDate(endDate.getDate() + Number(data.rental_days));
         data.end_date = endDate.toISOString().split('T')[0];
 
-        const vehicle = await bookingModel.getVehicleById(data.vehicle_id);
-        if (vehicle) {
-            data.vehicle_name = vehicle.vehicle_name;
-            data.vehicle_price_per_day = vehicle.price_per_day;
-            
-            // Jika Rentuner, gunakan Harga Manual & Auto Confirm
-            if (data.is_rentuner && data.manual_price) {
-                data.estimated_total = Number(data.manual_price);
-                data.status = 'confirmed';
-            } else {
-                data.estimated_total = Number(vehicle.price_per_day) * Number(data.rental_days);
-            }
+        data.vehicle_name = vehicle.vehicle_name;
+        data.vehicle_price_per_day = vehicle.price_per_day;
+
+        if (data.is_rentuner && data.manual_price) {
+            data.estimated_total = Number(data.manual_price);
+            data.status = 'confirmed';
+        } else {
+            data.estimated_total = Number(vehicle.price_per_day) * Number(data.rental_days);
         }
 
         const allAvailability = await bookingModel.checkAvailability(data.vehicle_id, data.start_date, data.end_date);
@@ -140,11 +141,10 @@ async function getDPBookings(req, res) {
 
 async function getMyBookings(req, res) {
     try {
-        const userId = req.user?.user_id || req.user?.id;
         const email = req.user?.email || req.query.email || null;
         const phone = req.user?.phone || req.query.phone || null;
 
-        const data = await bookingModel.getBookingsByPhone({ userId, email, phone });
+        const data = await bookingModel.getMyBookings({ email, phone });
         res.json({ success: true, data, total: data.length });
     } catch (error) {
         console.error('Error fetching my bookings:', error);

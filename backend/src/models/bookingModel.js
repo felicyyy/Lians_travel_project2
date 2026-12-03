@@ -60,7 +60,6 @@ async function updateBookingStatus(id, status) {
     return result.rows[0];
 }
 
-// ===== UPDATE DETAIL (UNIT, DRIVER, RENTUNER, DP) =====
 async function updateBookingDetail(id, data) {
     const sql = `
         UPDATE tb_bookings 
@@ -116,6 +115,32 @@ async function getBookingsByPhone(phone) {
     return result.rows;
 }
 
+async function getMyBookings({ email, phone }) {
+    const conditions = [];
+    const values = [];
+
+    if (phone) {
+        values.push(phone);
+        conditions.push(`phone = $${values.length}`);
+    }
+    if (email) {
+        values.push(email);
+        conditions.push(`email = $${values.length}`);
+    }
+
+    if (conditions.length === 0) {
+        return [];
+    }
+
+    const sql = `
+        SELECT * FROM tb_bookings
+        WHERE ${conditions.join(' OR ')}
+        ORDER BY booking_time DESC
+    `;
+    const result = await query(sql, values);
+    return result.rows;
+}
+
 async function getMonthlyStats() {
     const sql = `SELECT * FROM vw_monthly_stats`;
     const result = await query(sql);
@@ -133,7 +158,6 @@ async function checkAvailability(vehicleId, startDate, endDate) {
     return result.rows;
 }
 
-// ===== GET RENTUNER BOOKINGS =====
 async function getRentunerBookings() {
     const sql = `
         SELECT * FROM tb_bookings 
@@ -144,7 +168,6 @@ async function getRentunerBookings() {
     return result.rows;
 }
 
-// ===== GET DP BOOKINGS (untuk notifikasi) =====
 async function getDPBookings() {
     const sql = `
         SELECT * FROM tb_bookings 
@@ -166,6 +189,7 @@ module.exports = {
     deleteBookingHistory,
     deleteBooking,
     getBookingsByPhone,
+    getMyBookings,
     getMonthlyStats,
     checkAvailability,
     getRentunerBookings,
