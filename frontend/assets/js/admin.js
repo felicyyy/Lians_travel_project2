@@ -20,9 +20,12 @@ const rowsPerPage = 5;
 const statsPage = document.getElementById('statsPage');
 const bookingsPage = document.getElementById('bookingsPage');
 const rentunerPage = document.getElementById('rentunerPage');
+const availabilityPage = document.getElementById('availabilityPage');
+
 const menuStats = document.getElementById('menuStats');
 const menuBookings = document.getElementById('menuBookings');
 const menuRentuner = document.getElementById('menuRentuner');
+const menuAvailability = document.getElementById('menuAvailability');
 const menuLogout = document.getElementById('menuLogout');
 
 function formatRupiahInput(input) {
@@ -69,13 +72,13 @@ function formatTanggalPendek(dateString) {
     } catch (e) { return dateString; }
 }
 
-// Hanya memuat booking yang SUDAH DP (paid_only=true)
+// Hanya memuat pesanan user reguler yang SUDAH DP (non-rentuner)
 async function loadData() {
     try {
         const response = await fetch(`${API_URL}/bookings?paid_only=true`);
         const result = await response.json();
         if (result.success) {
-            bookingsData = result.data;
+            bookingsData = result.data.filter(b => !b.is_rentuner);
             filteredData = [...bookingsData];
         } else {
             bookingsData = [];
@@ -238,6 +241,7 @@ function renderBookingsTable() {
 
     let filtered = bookingsData
         .filter(b => {
+            if (b.is_rentuner) return false;
             if (statusFilter !== 'all' && b.status !== statusFilter) return false;
             if (search && !b.fullname?.toLowerCase().includes(search) && !b.vehicle_name?.toLowerCase().includes(search)) return false;
             return true;
@@ -246,7 +250,7 @@ function renderBookingsTable() {
 
     const tbody = document.getElementById('tableBody');
     if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="12" class="no-data">📭 Belum ada pesanan yang melakukan DP</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="12" class="no-data">📭 Belum ada pesanan pelanggan yang melakukan DP</td></tr>';
         document.getElementById('paginationControls').innerHTML = '';
         return;
     }
@@ -270,7 +274,6 @@ function renderBookingsTable() {
 
         const isFilled = (b.unit_number && b.unit_number !== '') || (b.driver_name && b.driver_name !== '') || (b.driver_phone && b.driver_phone !== '');
         const hasDP = Number(b.dp_amount) > 0;
-        const isRentuner = b.is_rentuner === true;
         const finalPrice = b.manual_price || b.estimated_total || 0;
 
         html += `<tr>
@@ -295,7 +298,6 @@ function renderBookingsTable() {
                     <option value="cancelled" ${b.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
                 </select>
                 <span class="status-badge ${statusClass}">${(b.status || 'pending').toUpperCase()}</span>
-                ${isRentuner ? '<br><span style="background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 20px; font-size: 0.65rem; font-weight: 700; margin-top: 4px; display: inline-block;"><i class="fas fa-handshake"></i> RENTUNER</span>' : ''}
                 ${hasDP ? `<br><span style="background: #d1fae5; color: #065f46; padding: 2px 8px; border-radius: 20px; font-size: 0.65rem; font-weight: 700; margin-top: 4px; display: inline-block;"><i class="fas fa-money-bill"></i> DP ${b.dp_percentage || ''}%: Rp ${formatRupiah(b.dp_amount)}</span>` : ''}
                 ${b.dp_proof_url ? `<br><a href="${b.dp_proof_url}" target="_blank" style="font-size: 0.7rem; color: #0f4c81; font-weight: 700; text-decoration: underline;"><i class="fas fa-image"></i> Lihat Bukti DP</a>` : ''}
                 ${Number(b.additional_units) > 0 ? '<br><span style="background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 20px; font-size: 0.65rem; font-weight: 700; margin-top: 4px; display: inline-block;"><i class="fas fa-plus-circle"></i> +' + b.additional_units + ' unit (' + formatTanggalPendek(b.additional_unit_date) + ')</span>' : ''}
@@ -441,15 +443,26 @@ function renderRentunerTable() {
 
         html += `<tr>
             <td>${b.booking_code || b.booking_id}</td>
-            <td><strong>${b.partner_company || '-'}</strong><br><small>${b.fullname}</small></td>
+            <td><strong>${b.partner_company || '-'}</strong><br><small>${b.fullname} (${b.phone || '-'})</small></td>
             <td>${b.vehicle_name || '-'}</td>
-            <td>${formatTanggalPendek(b.start_date)} - ${formatTanggalPendek(b.end_date)}</td>
+            <td>${formatTanggalPendek(b.start_date)} - ${formatTanggalPendek(b.end_date)} (${b.rental_days || 1} hari)</td>
             <td>Rp ${formatRupiah(b.estimated_total || 0)}</td>
             <td style="color: #b45309; font-weight: 700;">Rp ${formatRupiah(b.manual_price || b.estimated_total || 0)}</td>
-            <td><span class="status-badge ${statusClass}">${(b.status || 'pending').toUpperCase()}</span></td>
             <td>
+                <select class="rentuner-status-select" data-id="${b.booking_id}" style="margin-bottom:4px;">
+                    <option value="pending" ${b.status === 'pending' ? 'selected' : ''}>Pending</option>
+                    <option value="confirmed" ${b.status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
+                    <option value="completed" ${b.status === 'completed' ? 'selected' : ''}>Completed</option>
+                    <option value="cancelled" ${b.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+                </select><br>
+                <span class="status-badge ${statusClass}">${(b.status || 'pending').toUpperCase()}</span>
+            </td>
+            <td style="display: flex; gap: 6px; align-items: center;">
                 <button class="action-btn detail-btn-rentuner" data-id="${b.booking_id}" style="background: #e6f0f5; color: #1f6e8c; border: none; padding: 6px 14px; border-radius: 30px; cursor: pointer; font-weight: 600;">
                     <i class="fas fa-edit"></i> Detail
+                </button>
+                <button class="action-btn delete-btn-rentuner" data-id="${b.booking_id}" style="background: #fee2e2; color: #b91c1c; border: none; padding: 6px 14px; border-radius: 30px; cursor: pointer; font-weight: 600;">
+                    <i class="fas fa-trash"></i> Hapus
                 </button>
             </td>
         </tr>`;
@@ -458,11 +471,48 @@ function renderRentunerTable() {
 
     document.getElementById('totalRentuner').innerText = rentunerData.length;
 
+    document.querySelectorAll('.rentuner-status-select').forEach(sel => {
+        sel.addEventListener('change', async function() {
+            const id = this.getAttribute('data-id');
+            const newStatus = this.value;
+            try {
+                const response = await fetch(`${API_URL}/bookings/${id}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: newStatus })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    showToast('Status Rentuner diperbarui');
+                    await loadRentuner();
+                    renderRentunerTable();
+                }
+            } catch (error) { showToast('❌ Gagal update status'); }
+        });
+    });
+
     document.querySelectorAll('.detail-btn-rentuner').forEach(btn => {
         btn.addEventListener('click', function() {
             const id = this.getAttribute('data-id');
             const booking = rentunerData.find(b => b.booking_id == id);
             if (booking) openDetailModal(booking);
+        });
+    });
+
+    document.querySelectorAll('.delete-btn-rentuner').forEach(btn => {
+        btn.addEventListener('click', async function() {
+            const id = this.getAttribute('data-id');
+            if (confirm('Hapus order Rentuner ini?')) {
+                try {
+                    const response = await fetch(`${API_URL}/bookings/${id}`, { method: 'DELETE' });
+                    const result = await response.json();
+                    if (result.success) {
+                        showToast('Order Rentuner dihapus');
+                        await loadRentuner();
+                        renderRentunerTable();
+                    }
+                } catch (error) { showToast('❌ Gagal hapus order'); }
+            }
         });
     });
 }
@@ -658,7 +708,7 @@ document.getElementById('detailDpAmount')?.addEventListener('keyup', function() 
     formatRupiahInput(this);
 });
 
-// Cek Ketersediaan (Stok berkurang hanya untuk pesanan yang SUDAH DP)
+// Fitur Cek Ketersediaan Kendaraan (Menu Terpisah)
 document.getElementById('checkAvailabilityBtn')?.addEventListener('click', async function() {
     const date = document.getElementById('checkAvailabilityDate').value;
     if (!date) return showToast('Pilih tanggal terlebih dahulu');
@@ -669,7 +719,7 @@ document.getElementById('checkAvailabilityBtn')?.addEventListener('click', async
         if (!vehicleResult.success) return showToast('Gagal mengambil data kendaraan');
 
         const vehicles = vehicleResult.data;
-        const bookingResponse = await fetch(`${API_URL}/bookings?paid_only=true`);
+        const bookingResponse = await fetch(`${API_URL}/bookings`);
         const bookingResult = await bookingResponse.json();
         const bookings = bookingResult.success ? bookingResult.data : [];
 
@@ -678,8 +728,8 @@ document.getElementById('checkAvailabilityBtn')?.addEventListener('click', async
 
         bookings.forEach(b => {
             if (b.status === 'cancelled') return;
-            const hasPaidDP = Number(b.dp_amount) > 0 || b.status === 'confirmed' || b.status === 'completed';
-            if (!hasPaidDP) return;
+            const isLocked = Number(b.dp_amount) > 0 || b.is_rentuner === true || b.status === 'confirmed' || b.status === 'completed';
+            if (!isLocked) return;
 
             const startStr = b.start_date ? b.start_date.substring(0, 10) : '';
             const endStr = b.end_date ? b.end_date.substring(0, 10) : '';
@@ -692,7 +742,7 @@ document.getElementById('checkAvailabilityBtn')?.addEventListener('click', async
         });
 
         const container = document.getElementById('availabilityResult');
-        let html = `<h4 style="margin-bottom: 12px;">📅 Ketersediaan Tanggal ${date} (Berdasarkan Unit Ter-DP)</h4>
+        let html = `<h4 style="margin-bottom: 12px;">📅 Ketersediaan Tanggal ${date}</h4>
                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px;">`;
 
         let totalAvailable = 0;
@@ -714,7 +764,7 @@ document.getElementById('checkAvailabilityBtn')?.addEventListener('click', async
                     <div>
                         <span style="font-weight: 600;">${v.vehicle_name}</span>
                         <br>
-                        <small style="color: #6c757d;">Stok: ${stock} unit | Ter-DP: ${booked} unit</small>
+                        <small style="color: #6c757d;">Stok: ${stock} unit | Terpakai: ${booked} unit</small>
                     </div>
                     <span style="font-weight: 700; color: ${textColor}; font-size: 1rem;">${statusText}</span>
                 </div>
@@ -733,37 +783,34 @@ document.getElementById('checkAvailabilityBtn')?.addEventListener('click', async
     }
 });
 
+// NAVIGASI SIDEBAR
+function setActiveMenu(activePage, activeMenu) {
+    [statsPage, bookingsPage, rentunerPage, availabilityPage].forEach(p => p.style.display = 'none');
+    [menuStats, menuBookings, menuRentuner, menuAvailability].forEach(m => m.classList.remove('active'));
+    activePage.style.display = 'block';
+    activeMenu.classList.add('active');
+}
+
 menuStats.addEventListener('click', function() {
-    statsPage.style.display = 'block';
-    bookingsPage.style.display = 'none';
-    rentunerPage.style.display = 'none';
-    menuStats.classList.add('active');
-    menuBookings.classList.remove('active');
-    menuRentuner.classList.remove('active');
+    setActiveMenu(statsPage, menuStats);
     refreshAllStats();
 });
 
 menuBookings.addEventListener('click', function() {
-    statsPage.style.display = 'none';
-    bookingsPage.style.display = 'block';
-    rentunerPage.style.display = 'none';
-    menuStats.classList.remove('active');
-    menuBookings.classList.add('active');
-    menuRentuner.classList.remove('active');
+    setActiveMenu(bookingsPage, menuBookings);
     currentPage = 1;
     renderBookingsTable();
     updateBookingStats();
 });
 
 menuRentuner.addEventListener('click', async function() {
-    statsPage.style.display = 'none';
-    bookingsPage.style.display = 'none';
-    rentunerPage.style.display = 'block';
-    menuStats.classList.remove('active');
-    menuBookings.classList.remove('active');
-    menuRentuner.classList.add('active');
+    setActiveMenu(rentunerPage, menuRentuner);
     await loadRentuner();
     renderRentunerTable();
+});
+
+menuAvailability.addEventListener('click', function() {
+    setActiveMenu(availabilityPage, menuAvailability);
 });
 
 document.getElementById('applyFilterBtn').addEventListener('click', function() {

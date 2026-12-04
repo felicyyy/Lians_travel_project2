@@ -21,16 +21,18 @@
                 <div class="menu-item active" id="menuStats"><i class="fas fa-chart-simple"></i> Statistik & Laporan</div>
                 <div class="menu-item" id="menuBookings"><i class="fas fa-calendar-check"></i> Semua Pemesanan</div>
                 <div class="menu-item" id="menuRentuner"><i class="fas fa-handshake"></i> Rentuner</div>
+                <div class="menu-item" id="menuAvailability"><i class="fas fa-car-side"></i> Cek Ketersediaan</div>
                 <div class="menu-item" id="menuLogout" style="margin-top: 20px; color: #f87171;"><i class="fas fa-sign-out-alt"></i> Logout</div>
             </div>
         </div>
 
         <div class="main-content">
+            <!-- HALAMAN STATISTIK & LAPORAN -->
             <div id="statsPage">
                 <div class="top-bar">
                     <div class="page-title">
                         <h1>Statistik & Laporan</h1>
-                        <p>Ringkasan pemesanan rental kendaraan (Pesanan Sudah DP)</p>
+                        <p>Ringkasan pemesanan rental kendaraan pelanggan (Sudah DP)</p>
                     </div>
                 </div>
 
@@ -65,26 +67,12 @@
                     <h3><i class="fas fa-car"></i> Kendaraan Paling Banyak Disewa</h3>
                     <div class="vehicle-list" id="vehicleStatsList"></div>
                 </div>
-
-                <div class="vehicle-stats" style="margin-top: 20px; border-top: 2px solid #e0eef4; padding-top: 20px;">
-                    <h3><i class="fas fa-calendar-check"></i> Cek Ketersediaan Kendaraan</h3>
-                    <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-top: 12px; align-items: center;">
-                        <label style="font-weight: 600;">Pilih Tanggal:</label>
-                        <input type="date" id="checkAvailabilityDate" style="padding: 10px 16px; border-radius: 40px; border: 1.5px solid #e0eef4; font-family: inherit;">
-                        <button class="btn-filter" id="checkAvailabilityBtn" style="background: #1f6e8c; color: white; border: none; padding: 10px 24px; border-radius: 40px; cursor: pointer; font-weight: 600;">
-                            <i class="fas fa-search"></i> Cek Ketersediaan
-                        </button>
-                    </div>
-                    <div id="availabilityResult" style="margin-top: 12px; padding: 16px; background: #f8fafc; border-radius: 16px;">
-                        <p style="color: #6c757d;">Pilih tanggal untuk melihat kendaraan yang tersedia</p>
-                    </div>
-                </div>
             </div>
 
-            <!-- SEMUA PEMESANAN -->
+            <!-- HALAMAN SEMUA PEMESANAN (KHUSUS USER YANG SUDAH DP) -->
             <div id="bookingsPage" style="display: none;">
                 <div class="top-bar">
-                    <div class="page-title"><h1>Semua Pemesanan</h1><p>Menampilkan pesanan yang sudah melakukan pembayaran DP</p></div>
+                    <div class="page-title"><h1>Semua Pemesanan</h1><p>Menampilkan pesanan pelanggan yang sudah melakukan pembayaran DP</p></div>
                     <div class="admin-stats">
                         <div class="stat-card"><div class="stat-number" id="totalBookings">0</div><div>Total</div></div>
                         <div class="stat-card"><div class="stat-number" id="pendingCount">0</div><div>Pending</div></div>
@@ -130,11 +118,12 @@
                 </div>
             </div>
 
+            <!-- HALAMAN RENTUNER -->
             <div id="rentunerPage" style="display: none;">
                 <div class="top-bar">
                     <div class="page-title">
                         <h1>Rentuner (Rent to Neer)</h1>
-                        <p>Order untuk rekan perusahaan</p>
+                        <p>Data pemesanan khusus untuk rekan perusahaan</p>
                     </div>
                     <div class="admin-stats">
                         <div class="stat-card"><div class="stat-number" id="totalRentuner">0</div><div>Total Rentuner</div></div>
@@ -171,6 +160,30 @@
                             <tr><td colspan="8" class="no-data">Belum ada data rentuner</td></tr>
                         </tbody>
                     </table>
+                </div>
+            </div>
+
+            <!-- HALAMAN FITUR CEK KETERSEDIAAN KENDARAAN -->
+            <div id="availabilityPage" style="display: none;">
+                <div class="top-bar">
+                    <div class="page-title">
+                        <h1>Cek Ketersediaan Kendaraan</h1>
+                        <p>Pantau sisa unit armada yang tersedia berdasarkan tanggal sewa</p>
+                    </div>
+                </div>
+
+                <div class="vehicle-stats">
+                    <h3><i class="fas fa-calendar-check"></i> Pilih Tanggal Pengecekan</h3>
+                    <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-top: 14px; align-items: center;">
+                        <label style="font-weight: 600;">Tanggal Sewa:</label>
+                        <input type="date" id="checkAvailabilityDate" style="padding: 10px 16px; border-radius: 40px; border: 1.5px solid #e0eef4; font-family: inherit;">
+                        <button class="btn-filter" id="checkAvailabilityBtn" style="background: #1f6e8c; color: white; border: none; padding: 10px 24px; border-radius: 40px; cursor: pointer; font-weight: 600;">
+                            <i class="fas fa-search"></i> Cek Ketersediaan
+                        </button>
+                    </div>
+                    <div id="availabilityResult" style="margin-top: 16px; padding: 18px; background: #f8fafc; border-radius: 16px;">
+                        <p style="color: #6c757d;">Pilih tanggal di atas untuk melihat daftar kendaraan yang tersedia</p>
+                    </div>
                 </div>
             </div>
 

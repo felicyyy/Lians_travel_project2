@@ -1,10 +1,10 @@
 const { query } = require('../config/database');
 
-// Admin hanya melihat booking yang sudah melakukan DP (dp_amount > 0) atau order Rentuner
+// Admin: Semua Pemesanan hanya menampilkan order user biasa yang sudah DP (is_rentuner = false)
 async function getAllBookings(onlyPaidDP = false) {
     let sql = `SELECT * FROM tb_bookings`;
     if (onlyPaidDP) {
-        sql += ` WHERE (dp_amount > 0 OR is_rentuner = TRUE)`;
+        sql += ` WHERE dp_amount > 0 AND (is_rentuner IS FALSE OR is_rentuner IS NULL)`;
     }
     sql += ` ORDER BY booking_time DESC`;
     const result = await query(sql);
@@ -21,13 +21,13 @@ async function getVehicleById(vehicle_id) {
     return result.rows[0];
 }
 
-// Cek ketersediaan unit: stok berkurang HANYA jika user sudah DP (dp_amount > 0) atau status confirmed/completed
+// Cek ketersediaan unit: stok berkurang jika user sudah DP (dp_amount > 0) atau order Rentuner/confirmed/completed
 async function checkAvailability(vehicle_id, start_date, end_date) {
     const result = await query(
         `SELECT * FROM tb_bookings 
          WHERE vehicle_id = $1 
            AND status != 'cancelled'
-           AND (dp_amount > 0 OR status IN ('confirmed', 'completed'))
+           AND (dp_amount > 0 OR is_rentuner = TRUE OR status IN ('confirmed', 'completed'))
            AND start_date <= $3 
            AND end_date >= $2`,
         [vehicle_id, start_date, end_date]

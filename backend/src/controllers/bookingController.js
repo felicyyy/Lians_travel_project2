@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const bookingModel = require('../models/bookingModel');
 
 async function getAllBookings(req, res) {
@@ -48,7 +50,6 @@ async function createBooking(req, res) {
             data.estimated_total = Number(vehicle.price_per_day) * Number(data.rental_days);
         }
 
-        // Cek ketersediaan unit berdasarkan pesanan yang SUDAH DP
         const paidBookings = await bookingModel.checkAvailability(data.vehicle_id, data.start_date, data.end_date);
         const stock = vehicle.stock || 5;
 
@@ -70,14 +71,17 @@ async function createBooking(req, res) {
 async function uploadDPProof(req, res) {
     try {
         const { id } = req.params;
-        const { dp_percentage } = req.body;
+        const body = req.body || {};
+        const dp_percentage = body.dp_percentage;
+        const dp_proof_base64 = body.dp_proof_base64;
+        const file_name = body.file_name || 'bukti_dp.jpg';
 
         const booking = await bookingModel.getBookingById(id);
         if (!booking) {
             return res.status(404).json({ success: false, message: 'Pesanan tidak ditemukan' });
         }
 
-        if (!req.file) {
+        if (!dp_proof_base64) {
             return res.status(400).json({ success: false, message: 'Harap unggah file bukti pembayaran DP' });
         }
 
@@ -86,7 +90,6 @@ async function uploadDPProof(req, res) {
             return res.status(400).json({ success: false, message: 'Persentase DP tidak valid (10% - 100%)' });
         }
 
-        // Validasi ulang stok kendaraan sebelum mengunci unit dengan DP
         const vehicle = await bookingModel.getVehicleById(booking.vehicle_id);
         const paidBookings = await bookingModel.checkAvailability(booking.vehicle_id, booking.start_date, booking.end_date);
         const stock = vehicle?.stock || 5;
@@ -99,9 +102,24 @@ async function uploadDPProof(req, res) {
             });
         }
 
+        const matches = dp_proof_base64.match(/^data:([A-Za-z0-9-+\/]+);base64,(.+)$/);
+        if (!matches || matches.length !== 3) {
+            return res.status(400).json({ success: false, message: 'Format file bukti DP tidak valid' });
+        }
+
+        const uploadDir = path.join(__dirname, '../../uploads/dp');
+        if (!fs.existsSync(uploadDir)) {
+            fs.mkdirSync(uploadDir, { recursive: true });
+        }
+
+        const ext = path.extname(file_name) || '.jpg';
+        const savedFilename = `DP-${id}-${Date.now()}${ext}`;
+        const filePath = path.join(uploadDir, savedFilename);
+        fs.writeFileSync(filePath, Buffer.from(matches[2], 'base64'));
+
         const totalHarga = Number(booking.manual_price || booking.estimated_total || 0);
         const dpAmount = Math.round((totalHarga * pct) / 100);
-        const dpProofUrl = `/uploads/dp/${req.file.filename}`;
+        const dpProofUrl = `/uploads/dp/${savedFilename}`;
 
         const updated = await bookingModel.submitBookingDP(id, {
             dp_percentage: pct,
